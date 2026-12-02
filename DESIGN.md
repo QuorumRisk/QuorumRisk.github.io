@@ -28,3 +28,6 @@ Single isolated HTML prototype: design-lab/phase2-1/index.html. One composition,
 
 ## Visual reference
 Design decision recorded on #7. This phase uses the requested Apple-style hierarchy, space, rounded controls and enterprise consulting restraint, without copying third-party brand assets. The previous PR #6 studied market references; the proposed full-site A/B layouts were rejected. No additional competitive benchmark or external skills execution claimed in this pass.
+
+## Archived approved concept
+`design-lab/phase2-1/brand/reference-concept3-outlined.svg` is a contour trace of the original third concept primary lockup, including the original serif wordmark as vector outlines. It is an archived visual reference (flat colors, simplified contour geometry), not the original raster pixels, and not the proposed sans-serif website lockup. It preserves the founder's source direction for all developers.
