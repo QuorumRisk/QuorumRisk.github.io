@@ -176,6 +176,7 @@
 .qc-faq p{margin:10px 0 0;color:var(--muted)}
 @media(max-width:860px){.qc-hero-grid,.qc-cta-grid{grid-template-columns:1fr}.qc-upload{margin-top:34px}.qc-how-grid{grid-template-columns:1fr}.qc-cta .actions{justify-content:flex-start;margin-top:22px}}
 </style>
+<style>.qc-lead{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:24px;margin:0 0 24px}.qc-lead p{margin:10px 0;color:var(--muted)}.qc-lead-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:18px 0}.qc-lead-fields label{display:grid;gap:6px;font-size:14px}.qc-lead-fields input{width:100%;padding:12px;border:1px solid #8a94a2;border-radius:4px;font:inherit}.qc-lead-check{display:block;font-size:14px;margin:12px 0}.qc-lead button{margin-top:8px;cursor:pointer}.qc-actions button:disabled{opacity:.45;cursor:not-allowed}.qc-lead[hidden]{display:none!important}</style>
 <style id="qc-css">
 .qc-metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .qc-metric{background:#fff;border:1px solid #d5d9de;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
@@ -265,7 +266,8 @@
     </div></section>
 
     <section class="section qc-results" id="qc-results" aria-labelledby="qc-res-titulo" hidden><div class="wrap">
-      <div class="qc-results-head"><h2 id="qc-res-titulo">Resultado</h2><div class="qc-actions"><button type="button" class="qc-btn-ghost" id="qc-download">Descargar informe</button><button type="button" class="qc-btn-ghost" id="qc-copy">Copiar resumen</button></div></div>
+      <div class="qc-results-head"><h2 id="qc-res-titulo">Resultado</h2><div class="qc-actions"><button type="button" class="qc-btn-ghost" id="qc-download" disabled>Descargar informe</button><button type="button" class="qc-btn-ghost" id="qc-copy" disabled>Copiar resumen</button></div></div>
+      <form id="qc-lead" class="qc-lead"><h3>Tu informe está listo</h3><p>Registra tu correo para desbloquear la descarga y la copia. El archivo y los resultados se quedan en tu dispositivo.</p><div class="qc-lead-fields"><label>Correo electrónico (obligatorio)<input type="email" name="email" required maxlength="254" autocomplete="email"></label><label>Nombre (opcional)<input name="name" maxlength="100" autocomplete="name"></label><label>Empresa (opcional)<input name="company" maxlength="150" autocomplete="organization"></label></div><label class="qc-lead-check"><input type="checkbox" name="privacy" required> Acepto el tratamiento de estos datos para registrar mi acceso al informe, según la <a href="/privacidad/" target="_blank" rel="noopener">política de privacidad</a>.</label><label class="qc-lead-check"><input type="checkbox" name="marketing"> Autorizo a Quórum Risk a contactarme sobre sus servicios (opcional).</label><div hidden aria-hidden="true"><label>No completar<input name="website" tabindex="-1" autocomplete="off"></label></div><button class="button button-primary" type="submit">Desbloquear informe gratuito</button><p id="qc-lead-status" role="status" aria-live="polite"></p></form>
       <div id="qc-report"></div>
     </div></section>
 
@@ -940,6 +942,30 @@
     'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
   ];
   var state = { report: null, fileName: '', workbook: null, sheet: null };
+  // Populate with actual deployed /exec URL after authorization; never publish unset.
+  var LEAD_ENDPOINT = '';
+  var leadUnlocked = false;
+  async function registerLead(event) {
+    event.preventDefault();
+    var form = $('qc-lead'), status = $('qc-lead-status'), button = form.querySelector('button[type=submit]');
+    if (!form.reportValidity() || !state.report || leadUnlocked) return;
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(LEAD_ENDPOINT)) {
+      status.textContent = 'El registro no está disponible temporalmente. Intenta más tarde.'; return;
+    }
+    var f = new FormData(form);
+    var payload = {email:String(f.get('email')||'').trim(),name:String(f.get('name')||'').trim(),company:String(f.get('company')||'').trim(),privacy:f.get('privacy')==='on',marketing:f.get('marketing')==='on',website:String(f.get('website')||'')};
+    button.disabled = true; status.textContent = 'Registrando tu acceso...';
+    var controller = new AbortController(), timer = setTimeout(function(){controller.abort();},20000);
+    try {
+      var response = await fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),credentials:'omit',redirect:'follow',signal:controller.signal});
+      var result = await response.json();
+      if (!response.ok || result.ok !== true) throw Error('registration');
+      leadUnlocked = true;
+      $('qc-download').disabled = $('qc-copy').disabled = false;
+      form.reset(); form.hidden = true; $('qc-download').focus();
+    } catch(e) {status.textContent = 'No pudimos confirmar el registro. Intenta de nuevo. Tu archivo no se ha enviado.';}
+    finally {clearTimeout(timer);button.disabled=false;}
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -1170,7 +1196,7 @@
   /* ---------- acciones ---------- */
 
   function copySummary() {
-    if (!state.report) return;
+    if (!state.report || !leadUnlocked) return;
     var text = state.report.summary;
     function done() { setStatus('Resumen copiado.', 'ok'); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1186,7 +1212,7 @@
   }
 
   function downloadReport() {
-    if (!state.report) return;
+    if (!state.report || !leadUnlocked) return;
     var css = $('qc-css').textContent;
     var body = $('qc-report').innerHTML.replace(/<details class="qc-var">/g, '<details class="qc-var" open>');
     var html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -1276,6 +1302,7 @@
       if (f) handleFile(f);
     });
     $('qc-sample').addEventListener('click', runSample);
+    $('qc-lead').addEventListener('submit', registerLead);
     $('qc-copy').addEventListener('click', copySummary);
     $('qc-download').addEventListener('click', downloadReport);
     if (/[?&]ejemplo=1\b/.test(window.location.search)) runSample();
