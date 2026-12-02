@@ -56,8 +56,8 @@ function doPost(e) {
     const sheet = SpreadsheetApp.openById(sheetId).getSheetByName(LEADS_TAB);
     if (!sheet) return reply_({ok: false});
 
-    const stamp = Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd HH:mm:ss');
-    sheet.appendRow([stamp, safe(email), safe(name), safe(company), 'Chequeo', CONSENT_VERSION, consent, 'Nuevo registro']);
+    // La pestaña usa la columna Fecha UTC.
+    sheet.appendRow([new Date().toISOString(), safe(email), safe(name), safe(company), 'Chequeo', CONSENT_VERSION, consent, 'Nuevo registro']);
     SpreadsheetApp.flush();
 
     props.setProperty('lead_day', today + '|' + (daily + 1));
