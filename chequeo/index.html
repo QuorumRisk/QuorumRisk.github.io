@@ -943,8 +943,8 @@
     'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
   ];
   var state = { report: null, fileName: '', workbook: null, sheet: null };
-  // Populate with actual deployed /exec URL after authorization; never publish unset.
-  var LEAD_ENDPOINT = '';
+  // Servicio Apps Script de riskquorum@gmail.com (Quorum Risk - Registro chequeo).
+  var LEAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxNlxrijjQm2xwBfHFHV3mlB1OKIHDzY5S8pVnJban--VjTRY8KPGX7yIeNeSZMy1p/exec';
   var leadUnlocked = false;
   async function registerLead(event) {
     event.preventDefault();
