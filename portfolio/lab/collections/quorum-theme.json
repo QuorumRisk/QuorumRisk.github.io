@@ -1,0 +1,17 @@
+{
+  "name": "Quórum Risk — Navy Amber",
+  "dataColors": [
+    "#FFB800",
+    "#8AAEC5",
+    "#E8EEF5",
+    "#597890",
+    "#B6C9DA",
+    "#D99A2B"
+  ],
+  "background": "#081B2D",
+  "foreground": "#E8EEF5",
+  "tableAccent": "#FFB800",
+  "good": "#8DD6BC",
+  "neutral": "#AABED0",
+  "bad": "#F1A6A6"
+}

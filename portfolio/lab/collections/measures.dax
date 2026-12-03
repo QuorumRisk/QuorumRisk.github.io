@@ -1,0 +1,5 @@
+// Suggested DAX for a future native report. Import accounts.csv as Cartera.
+Saldo total = SUM(Cartera[saldo_cop])
+Saldo ponderado = SUMX(Cartera, Cartera[saldo_cop] * Cartera[probabilidad_pct] / 100)
+Cuentas = DISTINCTCOUNT(Cartera[cliente])
+Prioridad alta = CALCULATE([Cuentas], KEEPFILTERS(Cartera[probabilidad_pct] >= 80))

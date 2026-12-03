@@ -1,0 +1,13 @@
+cliente,segmento,dias_mora,saldo_cop,probabilidad_pct,accion
+CLI-0001,Comercio,18,12400000,92,Cobrar hoy
+CLI-0002,Construcción,35,28750000,71,Llamar esta semana
+CLI-0003,Servicios,62,16200000,45,Ofrecer acuerdo de pago
+CLI-0004,Comercio,118,9850000,9,Mensaje automático
+CLI-0005,Servicios,12,7800000,88,Cobrar hoy
+CLI-0006,Comercio,44,14600000,64,Llamar esta semana
+CLI-0007,Construcción,80,32200000,34,Ofrecer acuerdo de pago
+CLI-0008,Servicios,95,5700000,18,Mensaje automático
+CLI-0009,Construcción,25,21500000,81,Cobrar hoy
+CLI-0010,Comercio,56,11900000,57,Llamar esta semana
+CLI-0011,Servicios,73,8400000,39,Ofrecer acuerdo de pago
+CLI-0012,Construcción,146,18400000,6,Mensaje automático
