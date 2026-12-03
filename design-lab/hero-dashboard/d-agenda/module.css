@@ -1,0 +1,76 @@
+/* Opción D. Agenda del equipo.
+   La misma información, leída desde la acción: primero qué hacer, luego con quién
+   y con qué probabilidad. Material de porcelana con banda azul marino, como un
+   extracto de banca privada. La probabilidad se lee en una tira de diez puntos
+   con relleno parcial (92 % son nueve puntos y una fracción del décimo). */
+
+.vd {
+  position: relative; overflow: hidden; border: 1px solid #fff; border-radius: var(--r-panel);
+  background: linear-gradient(180deg, #fdfcfb 0%, #f2f4f7 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(16, 43, 66, .08), 0 4px 8px rgba(8, 26, 42, .08), 0 36px 70px -30px rgba(8, 26, 42, .5);
+}
+.vd-band {
+  position: relative; padding: 22px 28px 20px; color: #fff; color-scheme: dark;
+  background: radial-gradient(60% 120% at 12% 0%, rgba(255, 241, 196, .16), transparent 70%), var(--fill-navy);
+}
+.vd-band::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent 4%, rgba(255, 226, 154, .9) 40%, rgba(255, 184, 0, .7) 70%, transparent 96%); }
+.vd-kicker { display: block; font-size: 13px; font-weight: 600; color: var(--on-dark-muted); }
+.vd-title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
+.vd-title { font-size: 30px; color: #fff; }
+.vd-tag { flex: none; padding: 4px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; color: #e6eef6; border-radius: var(--r-pill); border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); }
+
+.vd-sheet { padding: 10px 14px 12px; }
+.vd-table, .vd-table thead, .vd-table tbody { display: block; width: 100%; }
+.vd-table { border-collapse: separate; }
+.vd-table tr { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .66fr) minmax(0, .98fr); align-items: center; column-gap: 12px; }
+.vd-table thead tr { padding: 10px 14px 8px; }
+.vd-table thead th { text-align: left; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.vd-table tbody { display: grid; gap: 3px; }
+.vd-table tbody tr {
+  --sx: 0; position: relative; padding: 11px 14px; border-radius: 15px;
+  transition: background-color var(--t) var(--ease), box-shadow 300ms var(--ease), transform var(--t) var(--ease);
+}
+.vd-table tbody tr + tr::before { content: ""; position: absolute; top: -2px; left: 14px; right: 14px; height: 1px; background: var(--line); transition: opacity var(--t) var(--ease); }
+.vd-table tbody th { text-align: left; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.vd-table td { text-align: left; }
+
+.vd-act { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--ink); }
+.vd-ico {
+  flex: none; width: 34px; height: 34px; padding: 7px; border-radius: 11px;
+  fill: none; stroke: #1c3a57; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  background: var(--fill-pearl); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(16, 43, 66, .1), 0 3px 6px -3px rgba(23, 34, 46, .3);
+}
+.vd-prob { display: flex; align-items: center; gap: 10px; }
+.vd-num { min-width: 3.9ch; font-size: 16px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.vd-dots { position: relative; flex: none; width: 90px; height: 7px;
+  background: radial-gradient(circle at 3.5px 3.5px, rgba(16, 43, 66, .17) 2.8px, transparent 3.2px) 0 0 / 9px 7px repeat-x; }
+.vd-dots::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 1%);
+  background: radial-gradient(circle at 3.5px 3.5px, color-mix(in oklab, #e89a00 calc(var(--v) * 1%), #5f7b98) 2.8px, transparent 3.2px) 0 0 / 9px 7px repeat-x; }
+
+/* prioridad: ficha elevada con canto dorado */
+.vd-table tbody tr.is-top { background: #fff; box-shadow: 0 0 0 1px rgba(16, 43, 66, .06), 0 10px 24px -16px rgba(23, 34, 46, .45); }
+.vd-table tbody tr.is-top::after { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--fill-gold); }
+.vd-table tbody tr.is-top + tr::before { opacity: 0; }
+.is-top .vd-ico { stroke: #3d2600; background: var(--fill-gold); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 0 0 1px #eba900, 0 4px 9px -4px rgba(184, 116, 0, .7); }
+
+.vd-link { display: inline-flex; align-items: center; min-height: 44px; margin: 2px 0 0 14px; font-size: 14px; font-weight: 700; color: var(--accent-text); }
+
+@media (hover: hover) {
+  .vd-table tbody tr:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(16, 43, 66, .07), calc(var(--sx) * 1px) 14px 26px -14px rgba(23, 34, 46, .42); }
+  .vd-table tbody tr:hover::before, .vd-table tbody tr:hover + tr::before { opacity: 0; }
+}
+
+/* ---------- respuesta ---------- */
+@media (max-width: 580px) {
+  .vd-band { padding: 20px 20px 18px; }
+  .vd-title { font-size: 26px; }
+  .vd-sheet { padding: 8px 8px 10px; }
+  .vd-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .vd-table tbody tr { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; padding: 13px 12px; }
+  .vd-table tbody tr > td:first-child { grid-column: 1 / -1; }
+  .vd-table tbody th { grid-column: 1; grid-row: 2; padding-left: 45px; }
+  .vd-table tbody td:last-child { grid-column: 2; grid-row: 2; }
+  .vd-dots { width: 72px; background-size: 7.2px 7px; }
+  .vd-dots::after { background-size: 7.2px 7px; }
+  .vd-link { margin-left: 12px; }
+}
