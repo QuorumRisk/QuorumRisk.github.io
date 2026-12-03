@@ -1,26 +1,95 @@
-# Quórum Risk — design system 0.3.0 (implementation candidate)
+# Quórum Risk: design system 0.4.0 (implemented, pending audit)
 
-Status: founder approved visual direction, full-site implementation authorized on isolated branch only. Final implementation/palette/typeface review and release approval pending. Supersedes the aesthetic explorations #5/#6 and #7/#8; retain their history. Issue #9. Governance AGENTS.md from PR #4 until it is merged.
+Status: implemented on `feat/9-premium-visual-redesign` (issue #9). The founder approved the visual direction. Final review of colour and type, the independent audit and the release decision are still open. Nothing here is published until the founder merges. Replaces the 0.3.0 implementation candidate and the aesthetic explorations #5/#6 and #7/#8, whose history stays on record. Governance: AGENTS.md from PR #4 until merged.
 
 ## 1. Brand
-Boutique financial and data-science consultancy, not a SaaS product or e-commerce site. Authority of Big Four/BlackRock, craftsmanship of Apple, data clarity of Power BI, restrained depth of Stripe. Approved angular Q surrounding three rising data bars: use SVG from assets/brand/; do not redraw it from AI images. Small logo in horizontal navigation, never a giant hero object. Dark, light, monochrome variants; original concept trace is archival. Typeface of wordmark may be refined without changing name or symbol. Candidate: Manrope (verify and record actual family, weights, license; self-host if possible), strong modern sans, tabular figures. No editorial serif default, no Space Grotesk, no generic decorative numerals. Do not claim exact font identification from raster.
 
-## 2. Approved visual language
-Clean two-column hero, original commercial content on left, original illustrative priority table on right. Bright pearl/light-gray canvas; overlapping mathematical-set/distribution arcs, translucent layers, restrained concentrated luminous edges/intersections. Elegant continuity across section transitions. Dark blue raised analytics module with optical rim, contact and ambient shadows. No industrial mesh, marble as dominant background, mountains, 3D bars/point-wave landscapes, random particle circuits, gigantic logos, stock decorative service icon strip under hero. Keep generous whitespace and real informational hierarchy. Not every component needs a card or glass effect. Background must be present but preserve text readability. Avoid flat dominant backgrounds; quiet readable surfaces for dense content are permitted.
+Boutique financial and data-science consultancy, not a SaaS product or a shop. Institutional authority, careful craft, analytical clarity, restrained depth.
 
-## 3. Implementation tokens (candidate, not final palette approval)
-Use a single shared stylesheet and semantic tokens; these values reproduce the approved direction and can be tuned for contrast, not arbitrarily redesigned.
-- ink #0C2037; navy #102B42 / #091B2D; dark text #13283B; muted #46566A.
-- paper #F5F3F2; pearl #FDFCFB; cool shadow #A6B5C8; warm illumination #FFF0CA.
-- primary accent bright yellow/amber #FFB800; highlight #FFE29A; lower tone #E89A00; accessible text accent on light #995600. Use dark readable label on bright button. Never encode risk only by color. Copper rejected; user prefers yellow over orange; exact final palette pending review.
-- scale 4,8,12,16,24,32,40,56,72,96 px; max content width about 1280px; responsive 20–24px gutters mobile. Headline roughly 56–76 desktop, 36–44 mobile; body 16–19px. Tune with real font/render.
-- pills radius 999px, minimum control size 44px; panels 18–26px; use subtle border highlights. Contact shadow + diffused shadow (e.g. 0 3px 5px rgba(23,34,46,.16), 0 12px 25px rgba(23,34,46,.18)); amber primary shadow may be warm, secondary cool. Hover lift 1–3px, localized specular highlight, deeper shadow; active returns to base, focus-visible clearly outlined; 150–250ms restrained transitions. No scroll hijacking, default static background, reduced motion fallback. No decorative JavaScript dependency.
-- Background reference: large intersecting elliptical outlines with localized edge light, translucency and cool/warm atmospheric light. Use original CSS/SVG artwork, preferably responsive, self-contained. Keep contrast and loading performance. Do not turn the background into a literal numerical chart.
-- Dark exhibit: dark navy gradient, crisp rows and thin separators, small simulated-data label, exact existing four clients / probabilities / actions; glossy amber data bars and subtle action emphasis allowed. No invented performance KPIs or timestamps.
+- Mark: angular Q around three rising data bars. Use the SVG files in `assets/brand/`; do not redraw it.
+  - `q-yellow-light.svg` (dark Q, amber bars): header on light backgrounds.
+  - `q-yellow-dark.svg` (light Q, amber bars): footers and dark surfaces.
+  - `favicon.svg`: white Q and amber bars on a navy rounded square.
+  - `assets/quorum-icon.svg` is the previous icon, kept but no longer referenced.
+- The mark stays small in navigation. It is never a hero object.
+- Wordmark: live text "Quórum Risk" in Manrope.
 
-## 4. Content and functional invariants
-Source: baseline main ff20288be576dc51b0af0ce5904f8a716a41ae6c. Preserve ALL visible commercial copy, headings, section ordering, list content, FAQ structure, prices, nav links, CTAs, URLs, datasets and case claims. Existing technical demo is not a client result. Any imaginary values or new text from prior image mockups are unapproved. Keep existing JS/data handling, Apps Script endpoint and original consent/registration logic exactly. Do not send file names, rows, financial results or unsent fields; use synthetic data and mocked response in tests. No new analytics/SEO work, services, external dependencies, account changes, spend, publication or deployment.
+## 2. Visual language
 
-## 5. Rollout and validation
-Use feat/9-premium-visual-redesign, existing draft PR, baseline/pre-redesign-20261202 immutable by convention. Claim issue #9; read AGENTS.md; small reversible commits. Implement home and existing public interior pages (services, cases, chequeo, privacy; respect under-development service status). Prefer CSS; no functional rewrite. Keep approved content hierarchy. Consolidate tokens, use consistent asset paths; no unnecessary framework migration.
-Capture desktop 1440 and mobile 390; test 360/768/1024 and supported desktop widths; keyboard, menu, FAQ, focus, contrast, errors, overflow, internal anchors, all CTA targets. Compare normalized visible text, links, table values, relevant script hashes against baseline; document only noncommercial accessibility additions. Regression for chequeo: local file analysis, valid/invalid registration, consent, blocked export/copy before confirmed registration, success/failure and no financial data transmission, mocked network (no production prospect writes). Verify local resources/licenses/metadata, no personal identifiers. Produce before/after captures, test script/results, review diff. Do not claim WCAG conformance or browser coverage beyond actual tests. No merge until founder approves. No production deployment.
+- Two-column hero: original copy on the left, original illustrative priority table on the right.
+- Pearl and cool grey canvas with overlapping sets (large intersecting ellipses), localized warm light at some intersections and soft atmospheric colour.
+- Deep navy analytics module with an optical rim, contact shadow and ambient shadow.
+- Sections hand over with gradients, not hard rules. Dense reading areas use quiet surfaces.
+- Not used: industrial mesh, marble, mountains, 3D charts, particle circuits, giant logos, stock icon strips.
+
+## 3. Tokens
+
+Defined once in `assets/system.css`. Pages never redefine them.
+
+| Group | Values |
+|---|---|
+| Ink and text | `--ink #0c2037`, `--text #13283b`, `--text-soft #2c3f55`, `--muted #46566a` |
+| Navy | `--navy #102b42`, `--navy-deep #091b2d` |
+| Canvas | `--paper #f5f3f2`, `--pearl` / `--surface #fdfcfb`, `--mist #e9ebf0`, `--line` navy at 12% |
+| Accent (provisional) | `--accent #ffb800`, `--accent-hi #ffe29a`, `--accent-lo #e89a00` |
+| Accent on light | `--accent-text #995600` (small text), `--accent-display #b36b00` (large headline only) |
+| On dark | `--on-dark #fff`, `--on-dark-muted #c3d2e0`, `--on-dark-accent #ffd36b`, `--line-dark` |
+| Materials | `--fill-navy`, `--rim-navy`, `--fill-glass`, `--fill-gold`, `--fill-pearl` |
+| Shadows | `--shadow-soft`, `--shadow-raised`, `--shadow-exhibit`, `--shadow-gold(-hover)`, `--shadow-pearl(-hover)` |
+| Shape | `--r-pill 999px`, `--r-panel 26px`, `--r-card 20px`, `--r-field 12px` |
+| Rhythm | `--wrap 1240px`; `--gutter` 40 / 28 / 20; `--section` 96 / 76 / 60 (desktop, 920 and below, 580 and below) |
+| Motion | `--t 200ms`, `--ease cubic-bezier(.2,.7,.2,1)` |
+
+The amber is the reference value and stays provisional until the founder approves it. Copper is rejected; yellow is preferred over orange. Dark labels go on amber buttons. Risk is never encoded by colour alone.
+
+## 4. Typography
+
+- Manrope, variable weight 400 to 800, loaded from Google Fonts with `display=swap`. Fallback: system UI stack.
+- Headlines 800 with negative tracking; body 400, 16px, line height 1.65.
+- Why not self-hosted: the privacy page states that fonts are loaded from Google Fonts, and legal text was out of scope for this change.
+- DM Sans and Fraunces are no longer requested.
+
+## 5. Components
+
+- Buttons (`.button`, `.header-cta`, `.qc-btn-ghost`): pill, glossy amber or pearl fill, localized specular layer, contact plus diffuse shadow. Hover lifts 2px, deepens the shadow and moves the highlight; active presses back; disabled is flat at 50%. Glass variant on dark surfaces. Minimum height 44px or more.
+- Hover rules live inside `@media (hover: hover)` so touch devices do not keep a stuck state.
+- Focus: 3px outline, ink on light and `--accent-hi` on dark.
+- Header: translucent with backdrop blur. It is the only blur on the site. Navigation collapses into the "Menú" disclosure at the same widths as before: 820px and below on home and chequeo, 950px and below on interior pages. At 1100px and below the header tightens its spacing.
+- Header action: wraps onto two lines at 420px and below and compacts at 360px and below. As before, interior pages hide it at 350px and below; home and chequeo keep it at every width.
+- Analytics module: navy gradient, optical rim, thin row separators, amber bars, original simulated data and label. On small screens each row becomes a grid and keeps its column label.
+- Cards and panels: glass or pearl with soft shadow. Dark panels for team, confidentiality, contact and closing calls to action.
+- Chequeo: navy upload module, light result cards. On-screen overrides are scoped to `#qc-report`.
+
+## 6. Files
+
+| File | Scope |
+|---|---|
+| `assets/system.css` | Tokens, base, header, menu, buttons, footer, shared media queries |
+| `assets/home.css` | Home composition |
+| `assets/secondary.css` | Services, cases, privacy |
+| `assets/chequeo.css` | Data check page |
+| `assets/ui/sets-light.svg`, `sets-dark.svg`, `sets-soft.svg` | Backgrounds, static, no filters, about 10 KB each |
+| `docs/design/tools/make_sets.py` | Generates the three backgrounds (run from the repository root) |
+
+Breakpoints: 1100, 950 (interior), 920, 820, 580, 420, 360, 350 (interior). Reduced motion is handled in the stylesheets; there is no decorative JavaScript.
+
+## 7. Documented exceptions
+
+- The downloaded quality report keeps its previous look. It is built from `<style id="qc-css">` and the report markup by the functional script, and both stayed untouched.
+- `collections-intelligence/` has a strict content security policy, so its styles are inline and it uses the system font. The policy did not change.
+- `reference-style.svg` guides style only. The original HTML is the source of truth for copy, order and data.
+
+## 8. Assets and licences
+
+- Manrope: Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope), SIL Open Font License 1.1. No font files are stored in this repository.
+- Background artwork: original, generated by `make_sets.py`.
+- Q mark and variants: `assets/brand/`, prepared for this redesign and approved by the founder.
+- No stock images, icon libraries or third-party CSS.
+
+## 9. Content and functional invariants
+
+Source of truth: `main` at `ff20288be576dc51b0af0ce5904f8a716a41ae6c`. Keep all commercial copy, headings, section order, lists, FAQ structure, prices, navigation, calls to action, URLs, datasets and case claims. The technical demo is not a client result. Values or text from image mock-ups are not approved. Keep the existing scripts, data handling, Apps Script endpoint, consent and registration logic. Never send file names, rows, financial results or unsent fields.
+
+## 10. Validation
+
+Tests live in `docs/design/tests/` and compare against the source commit; results are in `docs/design/evidence/results/` and before/after captures in `docs/design/evidence/`. Run them again after any visual change. They use Chromium only, local copies of the fonts, synthetic data and a simulated registration service. They are not a WCAG conformance claim.
