@@ -91,7 +91,7 @@ h3 { font-weight: 700; font-size: clamp(1.18rem, 1.7vw, 1.38rem); line-height: 1
 .mobile-nav summary { display: flex; align-items: center; min-height: 44px; padding: 8px 16px; list-style: none; cursor: pointer; font-size: 14px; font-weight: 700; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--fill-pearl); box-shadow: var(--shadow-pearl); }
 .mobile-nav summary::-webkit-details-marker { display: none; }
 .mobile-nav[open] summary { box-shadow: inset 0 2px 4px rgba(23, 34, 46, .16); }
-.mobile-nav nav { position: absolute; right: 0; top: calc(100% + 14px); width: min(260px, 74vw); padding: 8px; border-radius: var(--r-card); border: 1px solid #fff; background: rgba(253, 252, 251, .98); box-shadow: var(--shadow-raised); }
+.mobile-nav nav { position: absolute; right: 0; top: calc(100% + 14px); width: min(260px, 74vw); padding: 8px; border-radius: var(--r-card); border: 1px solid #fff; background: var(--surface); box-shadow: var(--shadow-raised); }
 .mobile-nav nav a { display: flex; align-items: center; min-height: 46px; padding: 8px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; text-decoration: none; }
 
 /* ---------- botones ---------- */
@@ -164,6 +164,8 @@ h3 { font-weight: 700; font-size: clamp(1.18rem, 1.7vw, 1.38rem); line-height: 1
   .logo img { width: 24px; height: 29px; }
   .logo-text { font-size: 17px; }
   .mobile-nav summary { padding: 8px 12px; font-size: 13px; }
+  .mobile-nav { position: static; }
+  .mobile-nav nav { right: 14px; top: calc(100% - 4px); width: min(260px, calc(100vw - 28px)); }
   .right { gap: 8px; }
   .header-cta { min-height: 44px; padding: 7px 13px; font-size: 12px; line-height: 1.2; }
   .footer .wrap { flex-direction: column; gap: 14px; }
