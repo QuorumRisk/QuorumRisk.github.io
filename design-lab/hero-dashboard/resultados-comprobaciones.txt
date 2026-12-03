@@ -1,0 +1,68 @@
+PASS control 1440 sin desbordamiento horizontal (0px)
+PASS control 1440 sin errores de JavaScript 
+PASS control tres campos y cuatro registros visibles 
+PASS control conserva el enlace al ejemplo completo
+PASS control 1440 contraste mínimo 5.69:1 (requiere 4.5) en «Así puede verse la cartera p»
+PASS control 390 sin desbordamiento horizontal (0px)
+PASS control 390 sin errores de JavaScript 
+PASS control 360 sin desbordamiento horizontal (0px)
+PASS control 360 sin errores de JavaScript 
+PASS control movimiento reducido muestra el estado final (0 textos atenuados)
+PASS control foco visible en 1 control(es) del módulo
+PASS a-instrumento 1440 sin desbordamiento horizontal (0px)
+PASS a-instrumento 1440 sin errores de JavaScript 
+PASS a-instrumento tres campos y cuatro registros visibles 
+PASS a-instrumento conserva el enlace al ejemplo completo
+PASS a-instrumento 1440 contraste mínimo 5.87:1 (requiere 4.5) en «Así puede verse la cartera p»
+PASS a-instrumento 390 sin desbordamiento horizontal (0px)
+PASS a-instrumento 390 sin errores de JavaScript 
+PASS a-instrumento 360 sin desbordamiento horizontal (0px)
+PASS a-instrumento 360 sin errores de JavaScript 
+PASS a-instrumento movimiento reducido muestra el estado final (0 textos atenuados)
+PASS a-instrumento foco visible en 1 control(es) del módulo
+PASS b-escala 1440 sin desbordamiento horizontal (0px)
+PASS b-escala 1440 sin errores de JavaScript 
+PASS b-escala tres campos y cuatro registros visibles 
+PASS b-escala conserva el enlace al ejemplo completo
+PASS b-escala 1440 contraste mínimo 5.51:1 (requiere 4.5) en «Así puede verse la cartera p»
+PASS b-escala 390 sin desbordamiento horizontal (0px)
+PASS b-escala 390 sin errores de JavaScript 
+PASS b-escala 360 sin desbordamiento horizontal (0px)
+PASS b-escala 360 sin errores de JavaScript 
+PASS b-escala movimiento reducido muestra el estado final (0 textos atenuados)
+PASS b-escala foco visible en 1 control(es) del módulo
+PASS c-motor 1440 sin desbordamiento horizontal (0px)
+PASS c-motor 1440 sin errores de JavaScript 
+PASS c-motor tres campos y cuatro registros visibles 
+PASS c-motor conserva el enlace al ejemplo completo
+PASS c-motor 1440 contraste mínimo 5.75:1 (requiere 4.5) en «Así puede verse la cartera p»
+PASS c-motor 390 sin desbordamiento horizontal (0px)
+PASS c-motor 390 sin errores de JavaScript 
+PASS c-motor 360 sin desbordamiento horizontal (0px)
+PASS c-motor 360 sin errores de JavaScript 
+PASS c-motor movimiento reducido muestra el estado final (0 textos atenuados)
+PASS c-motor foco visible en 1 control(es) del módulo
+PASS d-agenda 1440 sin desbordamiento horizontal (0px)
+PASS d-agenda 1440 sin errores de JavaScript 
+PASS d-agenda tres campos y cuatro registros visibles 
+PASS d-agenda conserva el enlace al ejemplo completo
+PASS d-agenda 1440 contraste mínimo 5.17:1 (requiere 4.5) en «Ver un ejemplo completo»
+PASS d-agenda 390 sin desbordamiento horizontal (0px)
+PASS d-agenda 390 sin errores de JavaScript 
+PASS d-agenda 360 sin desbordamiento horizontal (0px)
+PASS d-agenda 360 sin errores de JavaScript 
+PASS d-agenda movimiento reducido muestra el estado final (0 textos atenuados)
+PASS d-agenda foco visible en 1 control(es) del módulo
+PASS e-capas 1440 sin desbordamiento horizontal (0px)
+PASS e-capas 1440 sin errores de JavaScript 
+PASS e-capas tres campos y cuatro registros visibles 
+PASS e-capas conserva el enlace al ejemplo completo
+PASS e-capas 1440 contraste mínimo 5.61:1 (requiere 4.5) en «Cliente»
+PASS e-capas 390 sin desbordamiento horizontal (0px)
+PASS e-capas 390 sin errores de JavaScript 
+PASS e-capas 360 sin desbordamiento horizontal (0px)
+PASS e-capas 360 sin errores de JavaScript 
+PASS e-capas movimiento reducido muestra el estado final (0 textos atenuados)
+PASS e-capas foco visible en 5 control(es) del módulo
+
+0 fallo(s). Peticiones externas bloqueadas: 0
