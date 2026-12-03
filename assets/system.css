@@ -149,7 +149,18 @@ h3 { font-weight: 700; font-size: clamp(1.18rem, 1.7vw, 1.38rem); line-height: 1
 .footer .links a, .footer-links a { display: inline-block; padding: 12px 0; font-size: 13px; font-weight: 600; }
 
 /* ---------- respuesta ---------- */
-@media (max-width: 1080px) {
+/* La navegación se pliega en los mismos anchos que antes: 820 px aquí
+   (portada y chequeo) y 950 px en secondary.css (páginas interiores). */
+@media (max-width: 1100px) {
+  .header-content { gap: 10px; }
+  .logo { gap: 8px; }
+  .logo img { width: 28px; height: 33px; }
+  .logo-text { font-size: 19px; }
+  .nav { gap: 0; }
+  .nav a { padding: 8px 9px; font-size: 14px; }
+  .header-cta { padding: 10px 15px; font-size: 13px; }
+}
+@media (max-width: 820px) {
   .nav { display: none; }
   .mobile-nav { display: block; margin-left: auto; }
 }
@@ -174,7 +185,13 @@ h3 { font-weight: 700; font-size: clamp(1.18rem, 1.7vw, 1.38rem); line-height: 1
   .header-cta { max-width: 118px; white-space: normal; }
 }
 @media (max-width: 360px) {
-  .header-cta { display: none; }
+  .header-content { gap: 6px; width: calc(100% - 20px); }
+  .logo { gap: 5px; }
+  .logo img { width: 20px; height: 24px; }
+  .logo-text { font-size: 15px; }
+  .right { gap: 6px; }
+  .mobile-nav summary { padding: 8px 9px; font-size: 12px; }
+  .header-cta { max-width: 104px; padding: 6px 9px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
