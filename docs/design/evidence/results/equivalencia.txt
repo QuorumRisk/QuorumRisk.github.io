@@ -1,0 +1,223 @@
+PASS home: text igual
+PASS home: links igual
+PASS home: headings igual
+PASS home: sections igual
+PASS home: ids igual
+PASS home: fields igual
+PASS home: table igual
+PASS home: meta igual  [6 etiquetas]
+PASS home: scripts igual
+PASS home: qccss igual
+     home: 168 textos, 30 enlaces, 1 scripts sha256=87c501490b78e129
+PASS chequeo: text igual
+PASS chequeo: links igual
+PASS chequeo: headings igual
+PASS chequeo: sections igual
+PASS chequeo: ids igual
+PASS chequeo: fields igual
+PASS chequeo: table igual
+PASS chequeo: meta igual  [7 etiquetas]
+PASS chequeo: scripts igual
+PASS chequeo: qccss igual
+     chequeo: 67 textos, 16 enlaces, 2 scripts sha256=31b3ffd9968c3b60
+PASS prediccion-de-mora: text igual
+PASS prediccion-de-mora: links igual
+PASS prediccion-de-mora: headings igual
+PASS prediccion-de-mora: sections igual
+PASS prediccion-de-mora: ids igual
+PASS prediccion-de-mora: fields igual
+PASS prediccion-de-mora: table igual
+PASS prediccion-de-mora: meta igual  [3 etiquetas]
+PASS prediccion-de-mora: scripts igual
+PASS prediccion-de-mora: qccss igual
+     prediccion-de-mora: 57 textos, 18 enlaces, 1 scripts sha256=2aeef30350bcae14
+PASS recuperacion-morosa: text igual
+PASS recuperacion-morosa: links igual
+PASS recuperacion-morosa: headings igual
+PASS recuperacion-morosa: sections igual
+PASS recuperacion-morosa: ids igual
+PASS recuperacion-morosa: fields igual
+PASS recuperacion-morosa: table igual
+PASS recuperacion-morosa: meta igual  [3 etiquetas]
+PASS recuperacion-morosa: scripts igual
+PASS recuperacion-morosa: qccss igual
+     recuperacion-morosa: 55 textos, 17 enlaces, 1 scripts sha256=68c46cfc4e7ad46b
+PASS diagnostico-tablero: text igual
+PASS diagnostico-tablero: links igual
+PASS diagnostico-tablero: headings igual
+PASS diagnostico-tablero: sections igual
+PASS diagnostico-tablero: ids igual
+PASS diagnostico-tablero: fields igual
+PASS diagnostico-tablero: table igual
+PASS diagnostico-tablero: meta igual  [3 etiquetas]
+PASS diagnostico-tablero: scripts igual
+PASS diagnostico-tablero: qccss igual
+     diagnostico-tablero: 57 textos, 17 enlaces, 1 scripts sha256=035929331b3e657d
+PASS auditoria: text igual
+PASS auditoria: links igual
+PASS auditoria: headings igual
+PASS auditoria: sections igual
+PASS auditoria: ids igual
+PASS auditoria: fields igual
+PASS auditoria: table igual
+PASS auditoria: meta igual  [3 etiquetas]
+PASS auditoria: scripts igual
+PASS auditoria: qccss igual
+     auditoria: 57 textos, 17 enlaces, 1 scripts sha256=9cc3b8ec71ff043b
+PASS caso-alerta: text igual
+PASS caso-alerta: links igual
+PASS caso-alerta: headings igual
+PASS caso-alerta: sections igual
+PASS caso-alerta: ids igual
+PASS caso-alerta: fields igual
+PASS caso-alerta: table igual
+PASS caso-alerta: meta igual  [3 etiquetas]
+PASS caso-alerta: scripts igual
+PASS caso-alerta: qccss igual
+     caso-alerta: 58 textos, 18 enlaces, 0 scripts sha256=e3b0c44298fc1c14
+PASS caso-recuperacion: text igual
+PASS caso-recuperacion: links igual
+PASS caso-recuperacion: headings igual
+PASS caso-recuperacion: sections igual
+PASS caso-recuperacion: ids igual
+PASS caso-recuperacion: fields igual
+PASS caso-recuperacion: table igual
+PASS caso-recuperacion: meta igual  [3 etiquetas]
+PASS caso-recuperacion: scripts igual
+PASS caso-recuperacion: qccss igual
+     caso-recuperacion: 58 textos, 18 enlaces, 0 scripts sha256=e3b0c44298fc1c14
+PASS privacidad: text igual
+PASS privacidad: links igual
+PASS privacidad: headings igual
+PASS privacidad: sections igual
+PASS privacidad: ids igual
+PASS privacidad: fields igual
+PASS privacidad: table igual
+PASS privacidad: meta igual  [3 etiquetas]
+PASS privacidad: scripts igual
+PASS privacidad: qccss igual
+     privacidad: 55 textos, 16 enlaces, 0 scripts sha256=e3b0c44298fc1c14
+PASS collections: text igual
+PASS collections: links igual
+PASS collections: headings igual
+PASS collections: sections igual
+PASS collections: ids igual
+PASS collections: fields igual
+PASS collections: table igual
+PASS collections: meta igual  [5 etiquetas]
+PASS collections: scripts igual
+PASS collections: qccss igual
+     collections: 6 textos, 3 enlaces, 0 scripts sha256=e3b0c44298fc1c14
+PASS home @1440: mismo texto visible y mismo orden
+PASS chequeo @1440: mismo texto visible y mismo orden
+PASS chequeo-ejemplo @1440: mismo texto visible y mismo orden
+PASS prediccion-de-mora @1440: mismo texto visible y mismo orden
+PASS recuperacion-morosa @1440: mismo texto visible y mismo orden
+PASS diagnostico-tablero @1440: mismo texto visible y mismo orden
+PASS auditoria @1440: mismo texto visible y mismo orden
+PASS caso-alerta @1440: mismo texto visible y mismo orden
+PASS caso-recuperacion @1440: mismo texto visible y mismo orden
+PASS privacidad @1440: mismo texto visible y mismo orden
+PASS collections @1440: mismo texto visible y mismo orden
+PASS home @1024: mismo texto visible y mismo orden
+PASS chequeo @1024: mismo texto visible y mismo orden
+PASS chequeo-ejemplo @1024: mismo texto visible y mismo orden
+PASS prediccion-de-mora @1024: mismo texto visible y mismo orden
+PASS recuperacion-morosa @1024: mismo texto visible y mismo orden
+PASS diagnostico-tablero @1024: mismo texto visible y mismo orden
+PASS auditoria @1024: mismo texto visible y mismo orden
+PASS caso-alerta @1024: mismo texto visible y mismo orden
+PASS caso-recuperacion @1024: mismo texto visible y mismo orden
+PASS privacidad @1024: mismo texto visible y mismo orden
+PASS collections @1024: mismo texto visible y mismo orden
+PASS home @951: mismo texto visible y mismo orden
+PASS chequeo @951: mismo texto visible y mismo orden
+PASS chequeo-ejemplo @951: mismo texto visible y mismo orden
+PASS prediccion-de-mora @951: mismo texto visible y mismo orden
+PASS recuperacion-morosa @951: mismo texto visible y mismo orden
+PASS diagnostico-tablero @951: mismo texto visible y mismo orden
+PASS auditoria @951: mismo texto visible y mismo orden
+PASS caso-alerta @951: mismo texto visible y mismo orden
+PASS caso-recuperacion @951: mismo texto visible y mismo orden
+PASS privacidad @951: mismo texto visible y mismo orden
+PASS collections @951: mismo texto visible y mismo orden
+PASS home @821: mismo texto visible y mismo orden
+PASS chequeo @821: mismo texto visible y mismo orden
+PASS chequeo-ejemplo @821: mismo texto visible y mismo orden
+PASS prediccion-de-mora @821: mismo texto visible y mismo orden
+PASS recuperacion-morosa @821: mismo texto visible y mismo orden
+PASS diagnostico-tablero @821: mismo texto visible y mismo orden
+PASS auditoria @821: mismo texto visible y mismo orden
+PASS caso-alerta @821: mismo texto visible y mismo orden
+PASS caso-recuperacion @821: mismo texto visible y mismo orden
+PASS privacidad @821: mismo texto visible y mismo orden
+PASS collections @821: mismo texto visible y mismo orden
+PASS home @768: mismo texto visible y mismo orden
+PASS chequeo @768: mismo texto visible y mismo orden
+PASS chequeo-ejemplo @768: mismo texto visible y mismo orden
+PASS prediccion-de-mora @768: mismo texto visible y mismo orden
+PASS recuperacion-morosa @768: mismo texto visible y mismo orden
+PASS diagnostico-tablero @768: mismo texto visible y mismo orden
+PASS auditoria @768: mismo texto visible y mismo orden
+PASS caso-alerta @768: mismo texto visible y mismo orden
+PASS caso-recuperacion @768: mismo texto visible y mismo orden
+PASS privacidad @768: mismo texto visible y mismo orden
+PASS collections @768: mismo texto visible y mismo orden
+PASS home @390: mismo texto visible y mismo orden
+PASS chequeo @390: mismo texto visible y mismo orden
+PASS chequeo-ejemplo @390: mismo texto visible y mismo orden
+PASS prediccion-de-mora @390: mismo texto visible y mismo orden
+PASS recuperacion-morosa @390: mismo texto visible y mismo orden
+PASS diagnostico-tablero @390: mismo texto visible y mismo orden
+PASS auditoria @390: mismo texto visible y mismo orden
+PASS caso-alerta @390: mismo texto visible y mismo orden
+PASS caso-recuperacion @390: mismo texto visible y mismo orden
+PASS privacidad @390: mismo texto visible y mismo orden
+PASS collections @390: mismo texto visible y mismo orden
+PASS home @360: mismo texto visible y mismo orden
+PASS chequeo @360: mismo texto visible y mismo orden
+PASS chequeo-ejemplo @360: mismo texto visible y mismo orden
+PASS prediccion-de-mora @360: mismo texto visible y mismo orden
+PASS recuperacion-morosa @360: mismo texto visible y mismo orden
+PASS diagnostico-tablero @360: mismo texto visible y mismo orden
+PASS auditoria @360: mismo texto visible y mismo orden
+PASS caso-alerta @360: mismo texto visible y mismo orden
+PASS caso-recuperacion @360: mismo texto visible y mismo orden
+PASS privacidad @360: mismo texto visible y mismo orden
+PASS collections @360: mismo texto visible y mismo orden
+PASS home @351: mismo texto visible y mismo orden
+PASS chequeo @351: mismo texto visible y mismo orden
+PASS chequeo-ejemplo @351: mismo texto visible y mismo orden
+PASS prediccion-de-mora @351: mismo texto visible y mismo orden
+PASS recuperacion-morosa @351: mismo texto visible y mismo orden
+PASS diagnostico-tablero @351: mismo texto visible y mismo orden
+PASS auditoria @351: mismo texto visible y mismo orden
+PASS caso-alerta @351: mismo texto visible y mismo orden
+PASS caso-recuperacion @351: mismo texto visible y mismo orden
+PASS privacidad @351: mismo texto visible y mismo orden
+PASS collections @351: mismo texto visible y mismo orden
+PASS home @350: mismo texto visible y mismo orden
+PASS chequeo @350: mismo texto visible y mismo orden
+PASS chequeo-ejemplo @350: mismo texto visible y mismo orden
+PASS prediccion-de-mora @350: mismo texto visible y mismo orden
+PASS recuperacion-morosa @350: mismo texto visible y mismo orden
+PASS diagnostico-tablero @350: mismo texto visible y mismo orden
+PASS auditoria @350: mismo texto visible y mismo orden
+PASS caso-alerta @350: mismo texto visible y mismo orden
+PASS caso-recuperacion @350: mismo texto visible y mismo orden
+PASS privacidad @350: mismo texto visible y mismo orden
+PASS collections @350: mismo texto visible y mismo orden
+PASS home @320: mismo texto visible y mismo orden
+PASS chequeo @320: mismo texto visible y mismo orden
+PASS chequeo-ejemplo @320: mismo texto visible y mismo orden
+PASS prediccion-de-mora @320: mismo texto visible y mismo orden
+PASS recuperacion-morosa @320: mismo texto visible y mismo orden
+PASS diagnostico-tablero @320: mismo texto visible y mismo orden
+PASS auditoria @320: mismo texto visible y mismo orden
+PASS caso-alerta @320: mismo texto visible y mismo orden
+PASS caso-recuperacion @320: mismo texto visible y mismo orden
+PASS privacidad @320: mismo texto visible y mismo orden
+PASS collections @320: mismo texto visible y mismo orden
+PASS Apps Script, CNAME, robots, sitemap y README sin cambios
+
+0 fallo(s)
