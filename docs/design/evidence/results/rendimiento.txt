@@ -1,40 +1,40 @@
-     home @1440 antes  : propios 41 KB en 1 peticiones, LCP 116 ms, CLS 0.002, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
+     home @1440 antes  : propios 41 KB en 1 peticiones, LCP 132 ms, CLS 0.002, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
      home @1440 después: propios 79 KB en 8 peticiones, LCP 160 ms, CLS 0.000, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
 PASS home @1440: ninguna animación en marcha
 PASS home @1440: sin saltos de maquetación relevantes  [0.000 (antes 0.002)]
 PASS home @1440: desenfoque solo en la cabecera  [backdrop=1 filter=0]
 PASS home @1440: desplazamiento sin degradación apreciable  [16.7 ms (antes 16.7)]
 PASS home @1440: sin errores ni avisos en consola
-     chequeo-ejemplo @1440 antes  : propios 89 KB en 1 peticiones, LCP 84 ms, CLS 0.167, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
-     chequeo-ejemplo @1440 después: propios 106 KB en 7 peticiones, LCP 124 ms, CLS 0.178, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
+     chequeo-ejemplo @1440 antes  : propios 89 KB en 1 peticiones, LCP 112 ms, CLS 0.167, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
+     chequeo-ejemplo @1440 después: propios 106 KB en 7 peticiones, LCP 152 ms, CLS 0.178, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.9 ms
 PASS chequeo-ejemplo @1440: ninguna animación en marcha
 PASS chequeo-ejemplo @1440: sin saltos de maquetación relevantes  [0.178 (antes 0.167)]
 PASS chequeo-ejemplo @1440: desenfoque solo en la cabecera  [backdrop=1 filter=0]
 PASS chequeo-ejemplo @1440: desplazamiento sin degradación apreciable  [16.7 ms (antes 16.7)]
 PASS chequeo-ejemplo @1440: sin errores ni avisos en consola
-     prediccion-de-mora @1440 antes  : propios 12 KB en 3 peticiones, LCP 68 ms, CLS 0.002, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
-     prediccion-de-mora @1440 después: propios 46 KB en 7 peticiones, LCP 96 ms, CLS 0.001, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
+     prediccion-de-mora @1440 antes  : propios 12 KB en 3 peticiones, LCP 72 ms, CLS 0.002, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
+     prediccion-de-mora @1440 después: propios 46 KB en 7 peticiones, LCP 120 ms, CLS 0.001, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.9 ms
 PASS prediccion-de-mora @1440: ninguna animación en marcha
 PASS prediccion-de-mora @1440: sin saltos de maquetación relevantes  [0.001 (antes 0.002)]
 PASS prediccion-de-mora @1440: desenfoque solo en la cabecera  [backdrop=1 filter=0]
 PASS prediccion-de-mora @1440: desplazamiento sin degradación apreciable  [16.7 ms (antes 16.7)]
 PASS prediccion-de-mora @1440: sin errores ni avisos en consola
-     home @390 antes  : propios 41 KB en 1 peticiones, LCP 68 ms, CLS 0.142, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
-     home @390 después: propios 79 KB en 8 peticiones, LCP 104 ms, CLS 0.006, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
+     home @390 antes  : propios 41 KB en 1 peticiones, LCP 80 ms, CLS 0.142, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
+     home @390 después: propios 79 KB en 8 peticiones, LCP 100 ms, CLS 0.006, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
 PASS home @390: ninguna animación en marcha
 PASS home @390: sin saltos de maquetación relevantes  [0.006 (antes 0.142)]
 PASS home @390: desenfoque solo en la cabecera  [backdrop=1 filter=0]
 PASS home @390: desplazamiento sin degradación apreciable  [16.7 ms (antes 16.7)]
 PASS home @390: sin errores ni avisos en consola
-     chequeo-ejemplo @390 antes  : propios 89 KB en 1 peticiones, LCP 60 ms, CLS 0.003, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
-     chequeo-ejemplo @390 después: propios 106 KB en 7 peticiones, LCP 120 ms, CLS 0.000, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
+     chequeo-ejemplo @390 antes  : propios 89 KB en 1 peticiones, LCP 56 ms, CLS 0.003, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
+     chequeo-ejemplo @390 después: propios 106 KB en 7 peticiones, LCP 84 ms, CLS 0.000, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
 PASS chequeo-ejemplo @390: ninguna animación en marcha
 PASS chequeo-ejemplo @390: sin saltos de maquetación relevantes  [0.000 (antes 0.003)]
 PASS chequeo-ejemplo @390: desenfoque solo en la cabecera  [backdrop=1 filter=0]
 PASS chequeo-ejemplo @390: desplazamiento sin degradación apreciable  [16.7 ms (antes 16.7)]
 PASS chequeo-ejemplo @390: sin errores ni avisos en consola
-     prediccion-de-mora @390 antes  : propios 12 KB en 3 peticiones, LCP 40 ms, CLS 0.041, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
-     prediccion-de-mora @390 después: propios 46 KB en 7 peticiones, LCP 88 ms, CLS 0.001, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
+     prediccion-de-mora @390 antes  : propios 12 KB en 3 peticiones, LCP 48 ms, CLS 0.041, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
+     prediccion-de-mora @390 después: propios 46 KB en 7 peticiones, LCP 92 ms, CLS 0.001, animaciones 0, backdrop 1, cuadro mediana 16.7 ms p95 16.8 ms
 PASS prediccion-de-mora @390: ninguna animación en marcha
 PASS prediccion-de-mora @390: sin saltos de maquetación relevantes  [0.001 (antes 0.041)]
 PASS prediccion-de-mora @390: desenfoque solo en la cabecera  [backdrop=1 filter=0]

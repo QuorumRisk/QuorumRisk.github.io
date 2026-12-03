@@ -73,10 +73,12 @@ def servers():
 
 
 def _font_file(folder):
-    files = sorted(f for f in glob.glob(os.path.join(FONTS_DIR, folder, "*.ttf")) if "Italic" not in f)
-    if not files:
-        files = sorted(glob.glob(f"/usr/share/fonts/truetype/google-fonts/ofl/{folder}/*.ttf"))
-    return files[0] if files else None
+    """Primer archivo redondo (nunca cursivo) de la familia."""
+    for root in (FONTS_DIR, "/usr/share/fonts/truetype/google-fonts/ofl"):
+        files = sorted(f for f in glob.glob(os.path.join(root, folder, "*.ttf")) if "Italic" not in os.path.basename(f))
+        if root and files:
+            return files[0]
+    return None
 
 
 def route(r):
