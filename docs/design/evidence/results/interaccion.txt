@@ -1,0 +1,119 @@
+PASS home @1440: mismo orden de tabulación (25 paradas)
+PASS home @1440: foco visible en todas las paradas
+PASS home @1440: foco nunca oculto bajo la cabecera
+PASS chequeo @1440: mismo orden de tabulación (9 paradas)
+PASS chequeo @1440: foco visible en todas las paradas
+PASS chequeo @1440: foco nunca oculto bajo la cabecera
+PASS chequeo-ejemplo @1440: mismo orden de tabulación (30 paradas)
+PASS chequeo-ejemplo @1440: foco visible en todas las paradas
+PASS chequeo-ejemplo @1440: foco nunca oculto bajo la cabecera
+PASS prediccion-de-mora @1440: mismo orden de tabulación (15 paradas)
+PASS prediccion-de-mora @1440: foco visible en todas las paradas
+PASS prediccion-de-mora @1440: foco nunca oculto bajo la cabecera
+PASS recuperacion-morosa @1440: mismo orden de tabulación (15 paradas)
+PASS recuperacion-morosa @1440: foco visible en todas las paradas
+PASS recuperacion-morosa @1440: foco nunca oculto bajo la cabecera
+PASS diagnostico-tablero @1440: mismo orden de tabulación (15 paradas)
+PASS diagnostico-tablero @1440: foco visible en todas las paradas
+PASS diagnostico-tablero @1440: foco nunca oculto bajo la cabecera
+PASS auditoria @1440: mismo orden de tabulación (15 paradas)
+PASS auditoria @1440: foco visible en todas las paradas
+PASS auditoria @1440: foco nunca oculto bajo la cabecera
+PASS caso-alerta @1440: mismo orden de tabulación (15 paradas)
+PASS caso-alerta @1440: foco visible en todas las paradas
+PASS caso-alerta @1440: foco nunca oculto bajo la cabecera
+PASS caso-recuperacion @1440: mismo orden de tabulación (15 paradas)
+PASS caso-recuperacion @1440: foco visible en todas las paradas
+PASS caso-recuperacion @1440: foco nunca oculto bajo la cabecera
+PASS privacidad @1440: mismo orden de tabulación (10 paradas)
+PASS privacidad @1440: foco visible en todas las paradas
+PASS privacidad @1440: foco nunca oculto bajo la cabecera
+PASS collections @1440: mismo orden de tabulación (3 paradas)
+PASS collections @1440: foco visible en todas las paradas
+PASS collections @1440: foco nunca oculto bajo la cabecera
+PASS home @390: mismo orden de tabulación (22 paradas)
+PASS home @390: foco visible en todas las paradas
+PASS home @390: foco nunca oculto bajo la cabecera
+PASS chequeo @390: mismo orden de tabulación (7 paradas)
+PASS chequeo @390: foco visible en todas las paradas
+PASS chequeo @390: foco nunca oculto bajo la cabecera
+PASS chequeo-ejemplo @390: mismo orden de tabulación (28 paradas)
+PASS chequeo-ejemplo @390: foco visible en todas las paradas
+PASS chequeo-ejemplo @390: foco nunca oculto bajo la cabecera
+PASS prediccion-de-mora @390: mismo orden de tabulación (13 paradas)
+PASS prediccion-de-mora @390: foco visible en todas las paradas
+PASS prediccion-de-mora @390: foco nunca oculto bajo la cabecera
+PASS recuperacion-morosa @390: mismo orden de tabulación (13 paradas)
+PASS recuperacion-morosa @390: foco visible en todas las paradas
+PASS recuperacion-morosa @390: foco nunca oculto bajo la cabecera
+PASS diagnostico-tablero @390: mismo orden de tabulación (13 paradas)
+PASS diagnostico-tablero @390: foco visible en todas las paradas
+PASS diagnostico-tablero @390: foco nunca oculto bajo la cabecera
+PASS auditoria @390: mismo orden de tabulación (13 paradas)
+PASS auditoria @390: foco visible en todas las paradas
+PASS auditoria @390: foco nunca oculto bajo la cabecera
+PASS caso-alerta @390: mismo orden de tabulación (13 paradas)
+PASS caso-alerta @390: foco visible en todas las paradas
+PASS caso-alerta @390: foco nunca oculto bajo la cabecera
+PASS caso-recuperacion @390: mismo orden de tabulación (13 paradas)
+PASS caso-recuperacion @390: foco visible en todas las paradas
+PASS caso-recuperacion @390: foco nunca oculto bajo la cabecera
+PASS privacidad @390: mismo orden de tabulación (8 paradas)
+PASS privacidad @390: foco visible en todas las paradas
+PASS privacidad @390: foco nunca oculto bajo la cabecera
+PASS collections @390: mismo orden de tabulación (3 paradas)
+PASS collections @390: foco visible en todas las paradas
+PASS collections @390: foco nunca oculto bajo la cabecera
+PASS home: menú móvil abre con Enter y cierra con Espacio
+PASS home: menú móvil cabe en pantalla  [{'x': 125, 'y': 259, 'width': 242, 'height': 46}]
+PASS chequeo: menú móvil abre con Enter y cierra con Espacio
+PASS chequeo: menú móvil cabe en pantalla  [{'x': 125, 'y': 259, 'width': 242, 'height': 46}]
+PASS privacidad: menú móvil abre con Enter y cierra con Espacio
+PASS privacidad: menú móvil cabe en pantalla  [{'x': 125, 'y': 167, 'width': 242, 'height': 46}]
+PASS home: preguntas frecuentes con teclado
+PASS home: imágenes con alt y cargadas, controles con nombre, lang y un solo h1  [{'noAlt': 0, 'broken': [], 'unnamed': [], 'lang': 'es', 'h1': 1}]
+PASS chequeo: imágenes con alt y cargadas, controles con nombre, lang y un solo h1  [{'noAlt': 0, 'broken': [], 'unnamed': [], 'lang': 'es', 'h1': 1}]
+PASS chequeo-ejemplo: imágenes con alt y cargadas, controles con nombre, lang y un solo h1  [{'noAlt': 0, 'broken': [], 'unnamed': [], 'lang': 'es', 'h1': 1}]
+PASS prediccion-de-mora: imágenes con alt y cargadas, controles con nombre, lang y un solo h1  [{'noAlt': 0, 'broken': [], 'unnamed': [], 'lang': 'es', 'h1': 1}]
+PASS recuperacion-morosa: imágenes con alt y cargadas, controles con nombre, lang y un solo h1  [{'noAlt': 0, 'broken': [], 'unnamed': [], 'lang': 'es', 'h1': 1}]
+PASS diagnostico-tablero: imágenes con alt y cargadas, controles con nombre, lang y un solo h1  [{'noAlt': 0, 'broken': [], 'unnamed': [], 'lang': 'es', 'h1': 1}]
+PASS auditoria: imágenes con alt y cargadas, controles con nombre, lang y un solo h1  [{'noAlt': 0, 'broken': [], 'unnamed': [], 'lang': 'es', 'h1': 1}]
+PASS caso-alerta: imágenes con alt y cargadas, controles con nombre, lang y un solo h1  [{'noAlt': 0, 'broken': [], 'unnamed': [], 'lang': 'es', 'h1': 1}]
+PASS caso-recuperacion: imágenes con alt y cargadas, controles con nombre, lang y un solo h1  [{'noAlt': 0, 'broken': [], 'unnamed': [], 'lang': 'es', 'h1': 1}]
+PASS privacidad: imágenes con alt y cargadas, controles con nombre, lang y un solo h1  [{'noAlt': 0, 'broken': [], 'unnamed': [], 'lang': 'es', 'h1': 1}]
+PASS collections: imágenes con alt y cargadas, controles con nombre, lang y un solo h1  [{'noAlt': 0, 'broken': [], 'unnamed': [], 'lang': 'es', 'h1': 1}]
+PASS 13 enlaces y anclas internos resuelven
+PASS home: 3 anclas del menú llevan a su sección
+PASS hover / .hero .button: responde  [transform, sombra]
+PASS active / .hero .button: responde
+PASS hover / .hero .button >> nth=1: responde  [transform, sombra, borde]
+PASS hover / .header-cta: responde  [transform, sombra]
+PASS hover / .site-header .nav a >> nth=0: responde  [sombra, fondo]
+PASS hover / .faq-group >> nth=0: responde  [sombra, borde]
+PASS hover / #agenda .button >> nth=0: responde  [transform, sombra]
+PASS hover /chequeo/ #qc-sample: responde  [fondo]
+PASS hover /prediccion-de-mora/ .hero .button >> nth=0: responde  [transform, sombra]
+PASS home: sin transiciones ni scroll suave con reduced motion
+PASS home: hover sin desplazamiento con reduced motion
+PASS chequeo: sin transiciones ni scroll suave con reduced motion
+PASS chequeo: hover sin desplazamiento con reduced motion
+PASS chequeo-ejemplo: sin transiciones ni scroll suave con reduced motion
+PASS chequeo-ejemplo: hover sin desplazamiento con reduced motion
+PASS prediccion-de-mora: sin transiciones ni scroll suave con reduced motion
+PASS prediccion-de-mora: hover sin desplazamiento con reduced motion
+PASS recuperacion-morosa: sin transiciones ni scroll suave con reduced motion
+PASS recuperacion-morosa: hover sin desplazamiento con reduced motion
+PASS diagnostico-tablero: sin transiciones ni scroll suave con reduced motion
+PASS diagnostico-tablero: hover sin desplazamiento con reduced motion
+PASS auditoria: sin transiciones ni scroll suave con reduced motion
+PASS auditoria: hover sin desplazamiento con reduced motion
+PASS caso-alerta: sin transiciones ni scroll suave con reduced motion
+PASS caso-alerta: hover sin desplazamiento con reduced motion
+PASS caso-recuperacion: sin transiciones ni scroll suave con reduced motion
+PASS caso-recuperacion: hover sin desplazamiento con reduced motion
+PASS privacidad: sin transiciones ni scroll suave con reduced motion
+PASS privacidad: hover sin desplazamiento con reduced motion
+PASS collections: sin transiciones ni scroll suave con reduced motion
+PASS táctil: sin hover pegado
+
+0 fallo(s)

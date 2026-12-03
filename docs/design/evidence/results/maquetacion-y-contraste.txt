@@ -1,0 +1,73 @@
+PASS @320: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @345: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @350: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @351: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @360: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @361: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @390: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @421: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @430: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @580: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @768: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @820: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @821: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @880: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @920: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @950: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @951: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @1024: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @1100: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @1101: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @1280: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @1440: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS @1920: sin desbordamiento, recortes ni cabecera superpuesta en 11 vistas
+PASS contraste home @1440: 162 textos, margen mínimo x1.09
+PASS contraste chequeo @1440: 42 textos, margen mínimo x1.51
+PASS contraste chequeo-ejemplo @1440: 485 textos, margen mínimo x1.16
+PASS contraste prediccion-de-mora @1440: 53 textos, margen mínimo x1.14
+PASS contraste recuperacion-morosa @1440: 51 textos, margen mínimo x1.14
+PASS contraste diagnostico-tablero @1440: 53 textos, margen mínimo x1.14
+PASS contraste auditoria @1440: 53 textos, margen mínimo x1.14
+PASS contraste caso-alerta @1440: 54 textos, margen mínimo x1.10
+PASS contraste caso-recuperacion @1440: 54 textos, margen mínimo x1.10
+PASS contraste privacidad @1440: 51 textos, margen mínimo x1.06
+PASS contraste collections @1440: 6 textos, margen mínimo x1.19
+PASS contraste home @1024: 162 textos, margen mínimo x1.09
+PASS contraste chequeo @1024: 42 textos, margen mínimo x1.51
+PASS contraste chequeo-ejemplo @1024: 485 textos, margen mínimo x1.16
+PASS contraste prediccion-de-mora @1024: 53 textos, margen mínimo x1.14
+PASS contraste recuperacion-morosa @1024: 51 textos, margen mínimo x1.14
+PASS contraste diagnostico-tablero @1024: 53 textos, margen mínimo x1.14
+PASS contraste auditoria @1024: 53 textos, margen mínimo x1.14
+PASS contraste caso-alerta @1024: 54 textos, margen mínimo x1.10
+PASS contraste caso-recuperacion @1024: 54 textos, margen mínimo x1.10
+PASS contraste privacidad @1024: 51 textos, margen mínimo x1.06
+PASS contraste collections @1024: 6 textos, margen mínimo x1.19
+PASS contraste home @390: 156 textos, margen mínimo x1.02
+PASS contraste chequeo @390: 40 textos, margen mínimo x1.51
+PASS contraste chequeo-ejemplo @390: 483 textos, margen mínimo x1.16
+PASS contraste prediccion-de-mora @390: 51 textos, margen mínimo x1.09
+PASS contraste recuperacion-morosa @390: 49 textos, margen mínimo x1.09
+PASS contraste diagnostico-tablero @390: 51 textos, margen mínimo x1.09
+PASS contraste auditoria @390: 51 textos, margen mínimo x1.10
+PASS contraste caso-alerta @390: 52 textos, margen mínimo x1.08
+PASS contraste caso-recuperacion @390: 52 textos, margen mínimo x1.08
+PASS contraste privacidad @390: 49 textos, margen mínimo x1.06
+PASS contraste collections @390: 6 textos, margen mínimo x1.13
+PASS contraste home @320: 156 textos, margen mínimo x1.02
+PASS contraste chequeo @320: 40 textos, margen mínimo x1.51
+PASS contraste chequeo-ejemplo @320: 483 textos, margen mínimo x1.16
+PASS contraste prediccion-de-mora @320: 50 textos, margen mínimo x1.09
+PASS contraste recuperacion-morosa @320: 48 textos, margen mínimo x1.09
+PASS contraste diagnostico-tablero @320: 50 textos, margen mínimo x1.09
+PASS contraste auditoria @320: 50 textos, margen mínimo x1.09
+PASS contraste caso-alerta @320: 51 textos, margen mínimo x1.08
+PASS contraste caso-recuperacion @320: 51 textos, margen mínimo x1.08
+PASS contraste privacidad @320: 48 textos, margen mínimo x1.06
+PASS contraste collections @320: 6 textos, margen mínimo x1.11
+PASS @1440: objetivos no incrustados de al menos 24x24 px
+     @1440: 11 objetivos entre 24 y 43 px de alto
+PASS @390: objetivos no incrustados de al menos 24x24 px
+     @390: 9 objetivos entre 24 y 43 px de alto
+
+0 fallo(s)

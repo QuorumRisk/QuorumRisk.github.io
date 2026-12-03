@@ -1,0 +1,40 @@
+PASS igual al original: inicio: resultados ocultos
+PASS igual al original: archivo vacío
+PASS igual al original: Excel sin librería disponible
+PASS igual al original: estado CSV
+PASS igual al original: informe CSV
+PASS igual al original: informe ejemplo
+PASS igual al original: variables
+PASS igual al original: detalle de variable abre
+PASS igual al original: mailto
+PASS igual al original: botones bloqueados antes del registro
+PASS igual al original: vacío: sin petición
+PASS igual al original: correo inválido: sin petición
+PASS igual al original: sin aceptar privacidad: sin petición
+PASS igual al original: fallo rechazo
+PASS igual al original: fallo 500
+PASS igual al original: fallo abort
+PASS igual al original: éxito: formulario oculto
+PASS igual al original: éxito: botones habilitados
+PASS igual al original: éxito: foco en descargar
+PASS igual al original: petición
+PASS igual al original: resumen copiado
+PASS igual al original: informe descargado
+PASS igual al original: arrastre
+PASS igual al original: errores JS
+PASS igual al original: destinos externos
+PASS igual al original: datos del archivo en peticiones
+PASS resultados ocultos antes de cargar
+PASS descargar y copiar bloqueados antes de confirmar el registro
+PASS registro inválido o sin consentimiento no envía nada
+PASS fallo del servicio (rechazo): sigue bloqueado y permite reintentar
+PASS fallo del servicio (500): sigue bloqueado y permite reintentar
+PASS fallo del servicio (abort): sigue bloqueado y permite reintentar
+PASS el registro envía solo los 6 campos del formulario  [['company', 'email', 'marketing', 'name', 'privacy', 'website']]
+PASS privacidad aceptada, marketing separado y no marcado
+PASS ningún dato del archivo en las peticiones
+PASS sin errores de JavaScript  [[]]
+     destinos externos pedidos (todos interceptados): ['cdn.sheetjs.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'script.google.com']
+     informe descargado: 26827 caracteres; resumen: 706
+
+0 fallo(s)
