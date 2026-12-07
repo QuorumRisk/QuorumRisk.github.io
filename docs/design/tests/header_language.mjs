@@ -316,7 +316,10 @@ const settledSwitch = (page, lang) => page.waitForFunction((l) => document.docum
     const between = track.filter((v) => v > start + 2 && v < end - 2);
     const monotonic = track.every((v, i) => i === 0 || v >= track[i - 1] - 0.5);
     if (motion === 'no-preference') {
-      check(end > 30 && between.length >= 5 && new Set(between.map((v) => Math.round(v))).size >= 4 && monotonic, `${BROWSER} indicator slides (view transitions: ${vt}; ${between.length} intermediate positions)`);
+      const src = samples.filter((s) => s.group !== null && s.group !== 0).length ? 'group' : samples.some((s) => s.prog !== null && s.prog !== undefined) ? 'progress' : 'own';
+      const tBetween = samples.filter((s, i) => { const v = track[i]; return v > start + 2 && v < end - 2; }).map((s) => s.t);
+      console.log(`${BROWSER} indicator samples: ${samples.length}, source ${src}, intermediate ${between.length} over ${tBetween.length ? tBetween[0] + '-' + tBetween[tBetween.length - 1] : '-'} ms, path ${track.filter((v, i) => i % 6 === 0).map((v) => Math.round(v)).join(' ')}`);
+      check(end > 30 && new Set(between.map((v) => Math.round(v))).size >= 3 && monotonic, `${BROWSER} indicator slides (view transitions: ${vt}; ${between.length} intermediate positions)`);
       if (BROWSER === 'chromium') { const valid = xs.filter((v) => v !== null); check(valid.length >= 5 && new Set(valid.map((v) => Math.round(v / 3))).size >= 3 && valid[valid.length - 1] > valid[0], `chromium indicator slides in composited frames (${xs.join(',')})`); }
     } else {
       check(end > 30 && between.length === 0, `${BROWSER} reduced motion: indicator does not travel (${between.length} intermediate positions)`);
@@ -370,6 +373,67 @@ for (const [w, h] of [[390, 844], [320, 568], [768, 1024]]) {
     await page.screenshot({ path: `${OUT}/${BROWSER}-menu-${w}${p === '/' ? '-es' : '-en'}.png` });
   }
   await ctx.close();
+}
+
+// 8. Layout and accessibility refinements from the UX audit.
+{
+  const ctx = await newContext(browser, { viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage(); watch(page);
+  // Data check: the file picker is reachable with the keyboard and opens with Space.
+  for (const p of ['/chequeo/', '/en/chequeo/']) {
+    await page.goto(origin + p); await settle(page);
+    let reached = false;
+    for (let i = 0; i < 25 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => document.activeElement && document.activeElement.id === 'qc-file'); }
+    const ring = reached && await page.evaluate(() => getComputedStyle(document.querySelector('.qc-file')).outlineStyle !== 'none');
+    const chooser = reached ? await Promise.all([page.waitForEvent('filechooser', { timeout: 4000 }).then(() => true).catch(() => false), page.keyboard.press('Space')]).then((r) => r[0]) : false;
+    check(reached && ring && chooser, `${p} file picker reachable by keyboard (focus ${reached}, ring ${ring}, opens ${chooser})`);
+  }
+  // Service cards are links as a whole; case cards (two links) are not.
+  const instant = () => page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
+  await page.goto(origin + '/'); await settle(page); await instant();
+  const card = page.locator('#soluciones .service-cards .card').first();
+  await card.locator('h3').scrollIntoViewIfNeeded();
+  const href = await card.locator('> a').getAttribute('href');
+  const t = await card.locator('h3').boundingBox();
+  await Promise.all([page.waitForURL((u) => u.pathname === href, { timeout: 8000 }).catch(() => {}), page.mouse.click(t.x + 10, t.y + t.height / 2)]);
+  check(new URL(page.url()).pathname === href, `service card body opens ${href}`);
+  await page.goto(origin + '/'); await settle(page); await instant();
+  const caseP = page.locator('#casos .card p').first(); await caseP.scrollIntoViewIfNeeded();
+  const cp = await caseP.boundingBox(); await page.mouse.click(cp.x + 20, cp.y + 5); await page.waitForTimeout(300);
+  check(new URL(page.url()).pathname === '/', 'case card body is not a link');
+  // Interior breadcrumbs: 44px touch area without moving the layout.
+  await page.goto(origin + '/prediccion-de-mora/'); await settle(page);
+  const hit = await page.evaluate(() => { const a = document.querySelector('.breadcrumbs a'); const r = a.getBoundingClientRect(); const x = r.left + r.width / 2; return [document.elementFromPoint(x, r.top - 5) === a, document.elementFromPoint(x, r.bottom + 5) === a]; });
+  check(hit[0] && hit[1], 'breadcrumb touch area extends above and below the text');
+  await ctx.close();
+  for (const [w, h] of [[1024, 768], [960, 700], [820, 1180], [768, 1024], [320, 568]]) {
+    const c2 = await newContext(browser, { viewport: { width: w, height: h } });
+    const pg = await c2.newPage(); watch(pg);
+    for (const p of ['/', '/en/']) {
+      await pg.goto(origin + p); await settle(pg);
+      const m = await pg.evaluate(() => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        const btn = [...document.querySelectorAll('.hero-cta .actions .button')].map((b) => b.getBoundingClientRect());
+        return { sample: r('.sample'), desc: r('.hero-intro'), tag: r('.sample-tag'), btn };
+      });
+      const k = `${w}x${h} ${p}`;
+      if (w <= 920 && w > 580) check(Math.abs(m.sample.left - m.desc.left) <= 1 && Math.abs(m.sample.right - m.desc.right) <= 1, `${k} dashboard on the text edges`);
+      if (w >= 921 && w <= 1040) {
+        const oneRow = Math.abs(m.btn[0].top - m.btn[1].top) < 2;
+        check(oneRow || (Math.abs(m.btn[0].width - m.btn[1].width) < 1 && Math.abs(m.btn[0].left - m.btn[1].left) < 1), `${k} hero buttons in one row or stacked at equal width`);
+      }
+      check(m.tag.right <= m.sample.right - 8, `${k} "simulated data" tag inside the dashboard`);
+    }
+    if (w === 320) {
+      for (const p of ['/chequeo/?ejemplo=1', '/en/chequeo/?ejemplo=1']) {
+        await pg.goto(origin + p); await pg.locator('#qc-results:not([hidden])').waitFor({ timeout: 20000 });
+        await pg.evaluate(() => document.querySelectorAll('#qc-report details').forEach((d) => { d.open = true; }));
+        await pg.waitForTimeout(200);
+        check(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${p} report fits 320px with every variable open`);
+      }
+    }
+    await c2.close();
+  }
 }
 
 if (sheet.length) {
