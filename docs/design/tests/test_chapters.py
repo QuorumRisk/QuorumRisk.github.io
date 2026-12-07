@@ -16,7 +16,7 @@ SIZES = [(1920,1080),(1536,864),(1440,900),(1366,768),(1280,720),
          (390,844),(360,800),(320,568)]
 assert (BASE / "index.html").is_file()
 # The only permitted markup change is relocation of the original hero CTA
-# and a class on the intro wrapper. Everything outside the hero stays identical.
+# and a class on the intro wrapper, plus three exact founder-approved copy removals.
 import re
 before_html=(BASE/"index.html").read_text()
 after_html=(ROOT/"index.html").read_text()
@@ -25,7 +25,12 @@ def split_hero(s):
     b=s.index('</section>',a)+len('</section>')
     return s[:a],s[a:b],s[b:]
 bh,ah=split_hero(before_html),split_hero(after_html)
-assert bh[0]==ah[0] and bh[2]==ah[2], "HTML outside hero changed"
+APPROVED_REMOVALS = ["<p>Los ejemplos son ilustrativos y no representan resultados de clientes.</p>","<p class=\"micro\">Sin costo ni compromiso. No necesitamos datos sensibles.</p>","<div class=\"team-toolset\"><span>Herramientas que utilizamos</span><p>Machine Learning, Python, SQL, Azure, MLOps, Power BI.</p></div>"]
+expected_after=bh[2]
+for snippet in APPROVED_REMOVALS:
+    assert expected_after.count(snippet)==1, "approved snippet not unique"
+    expected_after=expected_after.replace(snippet,"")
+assert bh[0]==ah[0] and expected_after==ah[2], "unapproved HTML outside hero changed"
 def original_cta(s):
     return re.search(r'<div class="actions">.*?</div>\s*<p class="micro">.*?</p>',s,re.S).group()
 assert original_cta(bh[1])==original_cta(ah[1]), "CTA content changed"
@@ -81,7 +86,7 @@ with sync_playwright() as p:
             page.screenshot(path=str(OUT/f"{w}x{h}-{label}.png"),animations="disabled")
             if (w,h) in [(1440,900),(390,844),(768,1024)]:
                 page.screenshot(path=str(OUT/f"{w}x{h}-{label}-completa.png"),full_page=True,animations="disabled")
-                for sel,name in [(".sample","dashboard"),("#problemas","capitulo-2")]:
+                for sel,name in [(".sample","dashboard"),("#problemas","capitulo-2"),(".team-layout","equipo"),(".contact-grid","contacto"),(".footer","pie")]:
                     page.locator(sel).scroll_into_view_if_needed()
                     page.evaluate("(sel)=>window.scrollTo(0,document.querySelector(sel).getBoundingClientRect().top+scrollY-document.querySelector('.site-header').getBoundingClientRect().height-16)",sel)
                     page.screenshot(path=str(OUT/f"{w}x{h}-{label}-{name}.png"),animations="disabled")
@@ -90,6 +95,12 @@ with sync_playwright() as p:
                     if not cond: errors.append(f"{w}x{h}: {msg}")
                 check(m["scrollWidth"]<=m["viewportWidth"]+1,"horizontal overflow")
                 check(not page_errors,"page errors "+str(page_errors))
+                check(page.locator(".team-toolset").count()==0,"obsolete tools block still present")
+                check(page.locator(".contact-panel .micro").count()==0,"obsolete contact copy still present")
+                check("Los ejemplos son ilustrativos" not in page.locator(".footer").inner_text(),"obsolete footer copy still present")
+                check("Son demostraciones, no resultados de clientes." in page.locator("#casos").inner_text(),"case disclaimer lost")
+                for selector in (".team-layout",".contact-grid",".footer .wrap"):
+                    check(page.locator(selector).evaluate("e=>e.scrollWidth<=e.clientWidth+1"),"section overflow "+selector)
                 check(m["pain"]["top"]>=m["hero"]["bottom"]-1,"chapters overlap")
                 check(m["dashboard"]["bottom"]<=m["hero"]["bottom"]+1,"dashboard clipped")
                 check(m["buttons"]["bottom"]<=m["hero"]["bottom"]+1,"CTA clipped")

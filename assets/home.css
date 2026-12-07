@@ -113,9 +113,6 @@
 .team-story h2 { margin-bottom: 24px; }
 .team-lead { margin-bottom: 20px; font-size: clamp(1.3rem, 2.2vw, 1.75rem); font-weight: 600; line-height: 1.38; letter-spacing: -.022em; color: var(--ink); }
 .team-story > p:not(.team-lead) { max-width: 56ch; color: var(--muted); }
-.team-toolset { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
-.team-toolset span { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--accent-text); }
-.team-toolset p { font-size: 15px; font-weight: 600; }
 .team-expertise {
   min-width: 0; padding: 32px 40px 28px; color: #fff;
   border: 1px solid transparent; border-radius: var(--r-panel);
@@ -203,7 +200,6 @@
 }
 .contact-panel strong { display: block; margin-bottom: 20px; font-size: 23px; line-height: 1.35; letter-spacing: -.02em; }
 .contact-panel .button { width: 100%; }
-.contact-panel .micro { text-align: center; color: var(--on-dark-muted); font-size: 14px; }
 .contact-panel .email { display: flex; justify-content: center; align-items: center; min-height: 44px; margin-top: 8px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; color: var(--on-dark-accent); }
 
 /* ---------- pie de portada ---------- */
@@ -315,4 +311,16 @@
   .hero-intro, .hero-cta { width: 100%; }
   .hero-cta .actions { margin-top: 0; }
   .hero-grid > .sample { justify-self: center; }
+}
+
+/* #14: founder-approved copy reductions; no new visual tokens. */
+.team-story > p:last-child { margin-bottom: 0; }
+.contact-panel .email { margin-top: 12px; }
+.footer .wrap { align-items: center; }
+.footer p { margin-top: 4px; }
+@media (max-width: 580px) {
+  .team-layout, .contact-grid { gap: 28px; }
+  .team-story h2 { margin-bottom: 18px; }
+  .team-lead { margin-bottom: 16px; }
+  .footer .wrap { align-items: flex-start; gap: 8px; }
 }
