@@ -49,13 +49,18 @@ with sync_playwright() as pw:
                 print(label, f"CTA gap {m['gap']:.1f}, note bottom {m['note']['bottom']:.1f}, dashboard bottom {m['sample']['bottom']:.1f}",flush=True)
         ctx.close()
     origin=origins["after"]
-    for w,h in [(1440,900),(390,844),(320,568)]:
+    for w,h in [(1440,900),(1280,720),(1024,768),(768,1024),(390,844),(320,568)]:
         ctx=browser.new_context(viewport={"width":w,"height":h},reduced_motion="reduce")
         ctx.route("**/*",intercept);page=ctx.new_page()
         for r in ROUTES:
             page.goto(origin+r);page.evaluate("window.__qrProof=12345")
+            page.evaluate("document.fonts.ready")
+            geometry="""() => [...document.querySelectorAll('.site-header .logo,.site-header .nav > a,.site-header .mobile-nav summary,.site-header .language-switch,.site-header .header-cta')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})"""
+            before=page.evaluate(geometry)
             page.locator('.language-switch a[hreflang="en"]').click()
             page.wait_for_function("document.documentElement.lang==='en'")
+            after=page.evaluate(geometry)
+            ck(len(before)==len(after) and all(abs(x-y)<=1 for a,b in zip(before,after) for x,y in zip(a,b)),r+" fixed header geometry ES/EN")
             ck(page.evaluate("window.__qrProof===12345"),r+" no full navigation EN")
             ck(urllib.parse.urlparse(page.url).path=="/en"+r,r+" English URL")
             ck(page.locator('link[rel=canonical]').get_attribute('href')=="https://quorumrisk.co/en"+r,r+" canonical")
