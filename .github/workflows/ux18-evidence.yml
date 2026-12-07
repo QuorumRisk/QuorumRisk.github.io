@@ -1,0 +1,31 @@
+name: UX regression 18 evidence
+on:
+  push:
+    branches: ['fix/18-hero-language-ux']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: git worktree add --detach /tmp/qr-ux-base 0520999574051c0dd1746741723759bab423067d
+      - run: python docs/design/tests/test_ux18.py
+      - run: python docs/design/tests/test_i18n.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux18-before-after
+          path: |
+            /tmp/qr-ux18/
+            /tmp/qr-i18n-evidence/
+          retention-days: 14
