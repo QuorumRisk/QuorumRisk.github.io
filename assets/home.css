@@ -263,3 +263,34 @@
   .contact-panel { padding: 26px 22px; }
   .footer-links { gap: 4px 22px; }
 }
+
+/* ---------- capítulos / viewport (issue #14) ----------
+   Solo distribución. La portada termina después de la primera pantalla
+   de escritorio; el contenido puede crecer sin recortes. La cabecera
+   sticky de escritorio mide 80px de contenido + 1px de borde.
+   svh evita saltos por cambios de la interfaz del navegador. */
+@media (min-width: 921px) {
+  .hero {
+    display: grid;
+    align-items: center;
+    min-height: calc(100vh - 81px);
+    min-height: calc(100svh - 81px);
+    padding-block: clamp(28px, 5vh, 72px);
+  }
+}
+
+/* En tablet y teléfono se conserva el desplazamiento natural: propuesta,
+   botones y tablero en ese orden, sin obligar a que todo quepa a la vez. */
+@media (max-width: 920px) {
+  .hero-grid { gap: 32px; }
+}
+@media (max-width: 580px) {
+  .hero { padding-block: 28px 48px; }
+  .hero-grid { gap: 28px; }
+  .hero h1 { margin-bottom: 18px; }
+  .hero .actions { margin-top: 24px; }
+  .hero .micro { margin-top: 14px; }
+  .pain { padding-top: var(--section); }
+  #chequeo { padding-top: 24px; }
+  .how, .contact { padding-block: var(--section); }
+}
