@@ -32,6 +32,7 @@ jobs:
       - run: node docs/design/tests/header_language.mjs
         env:
           QR_BROWSER: ${{ matrix.browser }}
+          QR_SHEET: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -83,6 +84,7 @@ jobs:
           QR_BROWSER: ${{ matrix.browser }}
           QR_BASE_URL: https://quorumrisk.co
           QR_OUT: /tmp/qr-header-production
+          QR_SHEET: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

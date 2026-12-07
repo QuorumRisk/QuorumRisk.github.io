@@ -128,7 +128,11 @@ const watch = (page) => {
 };
 
 // 1. Full loads: identical header geometry ES/EN, nothing overlaps, both languages visible.
-const rows = [];
+// With QR_SHEET=1 a contact sheet of headers and first screens is printed to the log
+// (base64 JPEG between EVIDENCE markers) for visual review of each engine.
+const rows = []; const sheet = [];
+const SHEET_SIZES = ['1440x900', '1024x768', '390x844', '320x568'];
+const SHEET_PAGES = ['/', '/en/', '/casos/alerta-temprana/', '/en/casos/alerta-temprana/'];
 for (const [w, h] of SIZES) {
   const ctx = await newContext(browser, { viewport: { width: w, height: h }, reducedMotion: 'reduce' });
   const page = await ctx.newPage(); watch(page);
@@ -137,6 +141,10 @@ for (const [w, h] of SIZES) {
     for (const p of [es, en]) {
       await page.goto(origin + p); await settle(page);
       g[p] = await page.evaluate(GEOMETRY); health[p] = await page.evaluate(HEADER_HEALTH);
+      if (process.env.QR_SHEET && SHEET_SIZES.includes(`${w}x${h}`) && SHEET_PAGES.includes(p)) {
+        sheet.push({ label: `${w}x${h} ${p}`, png: await page.screenshot({ clip: { x: 0, y: 0, width: w, height: Math.ceil(g[p].header[3]) + 12 } }) });
+        if (p === '/' || p === '/en/') sheet.push({ label: `${w}x${h} ${p} first screen`, png: await page.screenshot() });
+      }
       const k = `${w}x${h} ${p}`; const x = health[p];
       check(x.overlaps.length === 0, `${k} header overlap ${x.overlaps}`);
       check(x.outside.length === 0, `${k} header item outside viewport ${x.outside}`);
@@ -364,6 +372,24 @@ for (const [w, h] of [[390, 844], [320, 568], [768, 1024]]) {
   await ctx.close();
 }
 
+if (sheet.length) {
+  const ctx = await newContext(browser, { viewport: { width: 1000, height: 800 } });
+  const page = await ctx.newPage(); await page.goto(origin + '/privacidad/');
+  for (let i = 0; i < sheet.length; i += 6) {
+    const part = sheet.slice(i, i + 6).map((x) => ({ label: x.label, src: 'data:image/png;base64,' + x.png.toString('base64') }));
+    const b64 = await page.evaluate(async (items) => {
+      const imgs = await Promise.all(items.map(async (it) => { const im = new Image(); im.src = it.src; await im.decode(); return { ...it, im }; }));
+      const W = 960; const scaled = imgs.map((x) => ({ ...x, s: Math.min(1, W / x.im.width, x.label.includes('first') ? 0.5 : 1) }));
+      const H = scaled.reduce((a, x) => a + Math.round(x.im.height * x.s) + 26, 0);
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+      g.fillStyle = '#ff00ff'; g.fillRect(0, 0, W, H); let y = 0;
+      for (const x of scaled) { g.fillStyle = '#000'; g.fillRect(0, y, W, 24); g.fillStyle = '#fff'; g.font = '14px sans-serif'; g.fillText(x.label, 8, y + 17); y += 24; g.drawImage(x.im, 0, y, Math.round(x.im.width * x.s), Math.round(x.im.height * x.s)); y += Math.round(x.im.height * x.s) + 2; }
+      return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+    }, part);
+    console.log(`EVIDENCE-BEGIN ${BROWSER}-${i / 6}`); console.log(b64); console.log('EVIDENCE-END');
+  }
+  await ctx.close();
+}
 check(consoleErrors.length === 0, `console errors: ${consoleErrors.slice(0, 5).join(' | ')}`);
 await browser.close(); srv.close();
 fs.writeFileSync(`${OUT}/${BROWSER}-geometry.json`, JSON.stringify(rows, null, 1));
