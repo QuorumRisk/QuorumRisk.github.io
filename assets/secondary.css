@@ -74,13 +74,6 @@
 .cta .action-panel strong { display: block; margin-bottom: 20px; font-size: 22px; line-height: 1.35; letter-spacing: -.02em; }
 .cta .action-panel a { width: 100%; }
 
-@media (max-width: 950px) {
-  .nav { display: none; }
-  .mobile-nav { display: block; margin-left: auto; }
-}
-@media (max-width: 350px) {
-  .header-cta { display: none; }
-}
 @media (max-width: 920px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .cta .grid { gap: 32px; }
