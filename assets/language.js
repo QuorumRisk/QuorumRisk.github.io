@@ -34,14 +34,27 @@
   function position() {
     const h=document.querySelector('.site-header').getBoundingClientRect().bottom;
     const sections=[...document.querySelectorAll('main > section')];
-    const i=sections.findIndex(s=>s.getBoundingClientRect().bottom>h+1), r=sections[i]?.getBoundingClientRect();
-    return {i,y:scrollY,f:r?Math.max(0,Math.min(1,(h-r.top)/Math.max(1,r.height))):0};
+    const i=sections.findIndex(s=>s.getBoundingClientRect().bottom>Math.max(0,h)+1), r=sections[i]?.getBoundingClientRect();
+    return {i,id:sections[i]?.id,y:scrollY,f:r?Math.max(0,Math.min(1,(h-r.top)/Math.max(1,r.height))):0};
   }
   function apply(d,u,push) {
     const pos=position(), opens=[...document.querySelectorAll('main details')].map(e=>e.open);
     const focus=document.activeElement?.closest('.language-switch') && document.activeElement.matches(':focus-visible');
     cache.set(rendered,Promise.resolve(new DOMParser().parseFromString(document.documentElement.outerHTML,'text/html')));
-    for (const s of ['.site-header','main','.footer']) document.querySelector(s).replaceWith(document.importNode(d.querySelector(s),true));
+    const oldSwitch=document.querySelector('.language-switch');
+    const newHeader=document.importNode(d.querySelector('.site-header'),true);
+    const newSwitch=newHeader.querySelector('.language-switch');
+    // Keep the segmented control alive so its indicator can animate.
+    oldSwitch.setAttribute('aria-label',newSwitch.getAttribute('aria-label'));
+    for(const a of oldSwitch.querySelectorAll('a')){
+      const next=newSwitch.querySelector('a[hreflang="'+a.hreflang+'"]');
+      a.href=next.getAttribute('href');
+      if(next.hasAttribute('aria-current'))a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    }
+    newSwitch.replaceWith(oldSwitch);
+    document.querySelector('.site-header').replaceWith(newHeader);
+    for (const s of ['main','.footer']) document.querySelector(s).replaceWith(document.importNode(d.querySelector(s),true));
     document.documentElement.lang=d.documentElement.lang;
     document.title=d.title;
     const meta='meta[name="description"],meta[property^="og:"],link[rel="canonical"],script[type="application/ld+json"]';
@@ -50,7 +63,7 @@
     document.querySelectorAll('main details').forEach((e,i)=>e.open=!!opens[i]);
     rendered=path(u.pathname);
     if(push)history.pushState({qrLanguage:true},'',u.pathname+u.search+u.hash);
-    const r=document.querySelectorAll('main > section')[pos.i]?.getBoundingClientRect();
+    const r=(pos.id?document.getElementById(pos.id):document.querySelectorAll('main > section')[pos.i])?.getBoundingClientRect();
     const h=document.querySelector('.site-header').getBoundingClientRect().bottom;
     window.scrollTo({top:pos.y<2?0:Math.max(0,r?scrollY+r.top+pos.f*r.height-h:pos.y),behavior:'instant'});
     if(focus){const a=document.querySelector('.language-switch a[aria-current="page"]');(a?.getClientRects().length?a:alternate())?.focus({preventScroll:true});}
@@ -81,5 +94,5 @@
     e.preventDefault();change(u,true);
   });
   addEventListener('popstate',()=>{if(!check&&path(location.pathname)!==rendered&&pair(location.pathname)===pair(rendered))change(new URL(location.href),false);});
-  if(!check){if('requestIdleCallback'in window)requestIdleCallback(prefetch,{timeout:1500});else addEventListener('load',prefetch,{once:true});}
+  if(!check){history.scrollRestoration='manual';if('requestIdleCallback'in window)requestIdleCallback(prefetch,{timeout:1500});else addEventListener('load',prefetch,{once:true});}
 })();
