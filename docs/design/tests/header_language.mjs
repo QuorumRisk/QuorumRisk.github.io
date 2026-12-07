@@ -251,22 +251,44 @@ const settledSwitch = (page, lang) => page.waitForFunction((l) => document.docum
 }
 
 // 4. Indicator motion: slides smoothly with motion, does not travel with reduced motion.
+//    The position is sampled from the browser's own animation state (the view-transition
+//    group when the browser animates the swap with View Transitions, otherwise the
+//    indicator's CSS transition), so it does not depend on how a browser composites
+//    screenshots. Chromium also checks the composited frames.
 {
   for (const motion of ['no-preference', 'reduce']) {
     const ctx = await newContext(browser, { viewport: { width: 1440, height: 900 }, reducedMotion: motion });
     const page = await ctx.newPage(); watch(page);
     await page.goto(origin + '/'); await settle(page);
-    await page.locator('.language-switch').hover(); await page.waitForTimeout(600);
-    // Slow every animation down so frames can be sampled reliably.
+    const en = await page.locator('.language-switch a[hreflang="en"]').boundingBox();
+    await page.mouse.move(en.x + en.width / 2, en.y + en.height / 2); await page.waitForTimeout(800);
+    // Slow every animation down so intermediate states can be sampled reliably.
     await page.addStyleTag({ content: '::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:1400ms!important}.language-indicator{transition-duration:1400ms!important}' });
+    const vt = await page.evaluate(() => typeof document.startViewTransition === 'function');
+    await page.evaluate(() => {
+      window.__qrSamples = [];
+      const ind = document.querySelector('.language-indicator');
+      const x = (t) => { if (!t || t === 'none') return 0; const m = t.match(/matrix\(([^)]+)\)/); return m ? +m[1].split(',')[4] : null; };
+      const t0 = performance.now();
+      const tick = () => {
+        let group = null;
+        try { const g = getComputedStyle(document.documentElement, '::view-transition-group(qr-language-indicator)').transform; if (document.documentElement.matches(':active-view-transition') || (g && g !== 'none')) group = x(g); } catch (e) { group = null; }
+        let prog = null;
+        try { const a = document.getAnimations().find((n) => String(n.effect && n.effect.pseudoElement || '').includes('qr-language-indicator')); if (a) prog = a.effect.getComputedTiming().progress; } catch (e) { prog = null; }
+        window.__qrSamples.push({ t: Math.round(performance.now() - t0), group, prog, own: x(getComputedStyle(ind).transform) });
+        if (performance.now() - t0 < 2000) requestAnimationFrame(tick);
+      };
+      document.querySelector('.language-switch').addEventListener('click', () => requestAnimationFrame(tick), { once: true });
+    });
     const x0 = await page.evaluate(() => document.querySelector('.language-switch').getBoundingClientRect().x);
-    await press(page, '.language-switch a[hreflang="en"]');
+    const rest = await page.evaluate(() => document.querySelector('.language-indicator').getBoundingClientRect().x);
+    await page.mouse.click(en.x + en.width / 2, en.y + en.height / 2);
     const xs = [];
     for (let i = 0; i < 7; i++) {
       await page.waitForTimeout(150);
       const shot = await page.screenshot({ clip: { x: x0, y: 18, width: 100, height: 46 } });
       fs.writeFileSync(`${OUT}/${BROWSER}-indicator-${motion}-${i}.png`, shot);
-      xs.push(await page.evaluate(async (b64) => {
+      if (BROWSER === 'chromium') xs.push(await page.evaluate(async (b64) => {
         const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
         const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
         const { data } = g.getImageData(0, 0, c.width, c.height); let sx = 0, n = 0;
@@ -274,11 +296,23 @@ const settledSwitch = (page, lang) => page.waitForFunction((l) => document.docum
         return n > 150 ? +(sx / n).toFixed(1) : null;
       }, shot.toString('base64')));
     }
-    await settledSwitch(page, 'en');
-    const valid = xs.filter((v) => v !== null);
-    const distinct = new Set(valid.map((v) => Math.round(v / 3))).size;
-    if (motion === 'no-preference') check(valid.length >= 5 && distinct >= 3 && valid[valid.length - 1] > valid[0], `${BROWSER} indicator slides (${xs.join(',')})`);
-    else check(distinct <= 2, `${BROWSER} reduced motion: indicator does not travel (${xs.join(',')})`);
+    await settledSwitch(page, 'en'); await page.waitForTimeout(700);
+    const samples = await page.evaluate(() => window.__qrSamples);
+    fs.writeFileSync(`${OUT}/${BROWSER}-indicator-${motion}-samples.json`, JSON.stringify({ viewTransitions: vt, samples }, null, 1));
+    // Indicator travel over time: the view-transition group (absolute viewport position,
+    // so relative to the indicator at rest) while it exists, else the element's own translation.
+    // Without computed styles for the group, the group animation's own progress is used.
+    const travel = await page.evaluate(() => document.querySelector('.language-indicator').getBoundingClientRect().width);
+    const track = samples.map((s) => (s.group !== null && s.group !== 0 ? s.group - rest : (s.prog !== null && s.prog !== undefined ? s.prog * travel : s.own))).filter((v) => v !== null);
+    const end = track[track.length - 1], start = 0;
+    const between = track.filter((v) => v > start + 2 && v < end - 2);
+    const monotonic = track.every((v, i) => i === 0 || v >= track[i - 1] - 0.5);
+    if (motion === 'no-preference') {
+      check(end > 30 && between.length >= 5 && new Set(between.map((v) => Math.round(v))).size >= 4 && monotonic, `${BROWSER} indicator slides (view transitions: ${vt}; ${between.length} intermediate positions)`);
+      if (BROWSER === 'chromium') { const valid = xs.filter((v) => v !== null); check(valid.length >= 5 && new Set(valid.map((v) => Math.round(v / 3))).size >= 3 && valid[valid.length - 1] > valid[0], `chromium indicator slides in composited frames (${xs.join(',')})`); }
+    } else {
+      check(end > 30 && between.length === 0, `${BROWSER} reduced motion: indicator does not travel (${between.length} intermediate positions)`);
+    }
     await ctx.close();
   }
 }
