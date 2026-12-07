@@ -27,3 +27,19 @@ html[lang="en"] .priority-table td:nth-child(2)::before{content:none}
   .header-content:has(.language-switch) .logo-text{font-size:14px}
   .header-content:has(.language-switch) .header-cta{max-width:87px;padding-inline:6px}
 }
+
+.language-switch a { transition: color 140ms ease, background-color 140ms ease, box-shadow 140ms ease; }
+.language-switch[aria-busy="true"] a:not([aria-current="page"]) { box-shadow: inset 0 0 0 1px var(--line); }
+.language-switch a:focus-visible { outline-offset: 2px; }
+@media (max-width:580px) {
+  .header-content:has(.language-switch) .language-switch a { min-height: 40px; min-width: 34px; }
+}
+@media (max-width:360px) {
+  .header-content:has(.language-switch) .language-switch a { min-width: 29px; }
+}
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 150ms; animation-timing-function: ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .language-switch a { transition: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0s; }
+}
