@@ -54,8 +54,8 @@ The amber is the reference value and stays provisional until the founder approve
 - Buttons (`.button`, `.header-cta`, `.qc-btn-ghost`): pill, glossy amber or pearl fill, localized specular layer, contact plus diffuse shadow. Hover lifts 2px, deepens the shadow and moves the highlight; active presses back; disabled is flat at 50%. Glass variant on dark surfaces. Minimum height 44px or more.
 - Hover rules live inside `@media (hover: hover)` so touch devices do not keep a stuck state.
 - Focus: 3px outline, ink on light and `--accent-hi` on dark.
-- Header: translucent with backdrop blur. It is the only blur on the site. Navigation collapses into the "Menú" disclosure at the same widths as before: 820px and below on home and chequeo, 950px and below on interior pages. At 1100px and below the header tightens its spacing.
-- Header action: wraps onto two lines at 420px and below and compacts at 360px and below. As before, interior pages hide it at 350px and below; home and chequeo keep it at every width.
+- Header: translucent with backdrop blur. It is the only blur on the site. Its geometry does not depend on the language: every label (navigation links, "Menú", meeting button) carries its translation in `data-alt`, and an invisible copy reserves the width of the longer one, so logo, links, selector and button keep the same coordinates in ES and EN. Navigation collapses into the "Menú" disclosure at 1180px and below on every page. At 1100px and below the header tightens its spacing. On portrait phones (460px and below) it uses two rows: brand, menu and language, then the meeting button at full width.
+- Language selector: segmented ES/EN control, both options always visible, navy indicator that slides between them (`assets/language.css`). `assets/language.js` switches informational pages in the same document (URL, history, metadata, reading position and open FAQ groups preserved); the data check navigates normally and asks before discarding an analysis. Without JavaScript the options are ordinary links.
 - Analytics module: navy gradient, optical rim, thin row separators, amber bars, original simulated data and label. On small screens each row becomes a grid and keeps its column label.
 - Cards and panels: glass or pearl with soft shadow. Dark panels for team, confidentiality, contact and closing calls to action.
 - Chequeo: navy upload module, light result cards. On-screen overrides are scoped to `#qc-report`.
@@ -71,7 +71,7 @@ The amber is the reference value and stays provisional until the founder approve
 | `assets/ui/sets-light.svg`, `sets-dark.svg`, `sets-soft.svg` | Backgrounds, static, no filters, about 10 KB each |
 | `docs/design/tools/make_sets.py` | Generates the three backgrounds (run from the repository root) |
 
-Breakpoints: 1100, 950 (interior), 920, 820, 580, 420, 360, 350 (interior). Reduced motion is handled in the stylesheets; there is no decorative JavaScript.
+Breakpoints: 1180 (navigation), 1100, 920, 580, 460 (two-row header), 360. Reduced motion is handled in the stylesheets and in `language.js`; there is no decorative JavaScript.
 
 ## 7. Documented exceptions
 
