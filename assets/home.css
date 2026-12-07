@@ -29,7 +29,7 @@
 .sample-head { padding: 22px 28px 0; }
 .sample-head strong { display: block; font-size: 13px; font-weight: 600; color: var(--on-dark-muted); }
 .sample-body { padding: 10px 28px 18px; }
-.sample-title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+.sample-title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-bottom: 18px; }
 .example-title { font-size: 30px; color: #fff; }
 .sample-tag { flex: none; padding: 4px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; color: #e6eef6; border-radius: var(--r-pill); border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); }
 .example-scroll { overflow-x: auto; }
@@ -76,13 +76,17 @@
 .card p { font-size: 15px; line-height: 1.7; color: var(--muted); }
 .card > a, .card .links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--accent-text); text-decoration: none; }
 .card > a { align-self: flex-start; margin-top: auto; }
+/* Una tarjeta de servicio tiene un único enlace: toda la tarjeta lo activa, así
+   el realce al pasar el puntero corresponde a un clic real. */
+.service-cards .card:has(> a) { position: relative; }
+.service-cards .card > a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .card > a.button { color: var(--ink); }
 .card .links { display: flex; flex-wrap: wrap; gap: 22px; margin-top: auto; }
 .card .links a.secondary { font-weight: 600; color: var(--ink); text-decoration: underline; }
 .deliverables { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.85; color: var(--muted); }
 .deliverables li::marker { color: var(--accent-lo); }
 @media (hover: hover) {
-  .service-cards .card:hover { border-color: var(--accent-hi); box-shadow: var(--shadow-raised); }
+  .service-cards .card:has(> a):hover { border-color: var(--accent-hi); box-shadow: var(--shadow-raised); }
   .card > a:not(.button):hover, .card .links a:hover { text-decoration: underline; }
   .card .links a.secondary:hover { color: var(--accent-text); }
 }
@@ -218,7 +222,7 @@
 @media (max-width: 920px) {
   .hero { padding: 52px 0 88px; background-position: 70% bottom, 0 0; }
   .hero-grid, .team-layout, .trust-layout, .how-grid, .contact-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .sample { width: 100%; max-width: 640px; }
+  .sample { width: 100%; }
   .trust-lead { min-height: 0; }
   .how-grid { gap: 36px; }
   .section-intro { display: block; }
@@ -310,7 +314,13 @@
 @media (max-width: 920px) {
   .hero-intro, .hero-cta { width: 100%; }
   .hero-cta .actions { margin-top: 0; }
-  .hero-grid > .sample { justify-self: center; }
+  .hero-grid > .sample { justify-self: stretch; }
+}
+
+/* Entre 921 y 1040 px los dos botones en español no caben en una fila: se
+   apilan con el mismo ancho en lugar de quedar desiguales. */
+@media (min-width: 921px) and (max-width: 1040px) {
+  html[lang="es"] .hero-cta .actions { display: grid; grid-template-columns: max-content; }
 }
 
 /* #14: founder-approved copy reductions; no new visual tokens. */
