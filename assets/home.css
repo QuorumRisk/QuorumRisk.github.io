@@ -294,3 +294,25 @@
   #chequeo { padding-top: 24px; }
   .how, .contact { padding-block: var(--section); }
 }
+
+/* #14 follow-up: on narrow screens, show the analytical deliverable
+   before repeating the commercial CTAs already available in the header.
+   Real DOM order matches the mobile reading and keyboard order. */
+.hero-intro { min-width: 0; }
+.hero-cta { min-width: 0; }
+@media (min-width: 921px) {
+  .hero-grid {
+    grid-template-areas: ". sample" "intro sample" "cta sample" ". sample";
+    grid-template-rows: 1fr auto auto 1fr;
+    row-gap: 0;
+    align-items: center;
+  }
+  .hero-intro { grid-area: intro; align-self: end; }
+  .hero-cta { grid-area: cta; align-self: start; }
+  .hero-grid > .sample { grid-area: sample; }
+}
+@media (max-width: 920px) {
+  .hero-intro, .hero-cta { width: 100%; }
+  .hero-cta .actions { margin-top: 0; }
+  .hero-grid > .sample { justify-self: center; }
+}

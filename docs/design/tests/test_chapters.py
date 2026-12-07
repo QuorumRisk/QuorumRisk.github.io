@@ -15,7 +15,23 @@ SIZES = [(1920,1080),(1536,864),(1440,900),(1366,768),(1280,720),
          (1280,600),(1024,768),(820,1180),(768,1024),(430,932),
          (390,844),(360,800),(320,568)]
 assert (BASE / "index.html").is_file()
-assert (BASE / "index.html").read_bytes() == (ROOT / "index.html").read_bytes(), "HTML must remain byte-identical"
+# The only permitted markup change is relocation of the original hero CTA
+# and a class on the intro wrapper. Everything outside the hero stays identical.
+import re
+before_html=(BASE/"index.html").read_text()
+after_html=(ROOT/"index.html").read_text()
+def split_hero(s):
+    a=s.index('<section class="hero"')
+    b=s.index('</section>',a)+len('</section>')
+    return s[:a],s[a:b],s[b:]
+bh,ah=split_hero(before_html),split_hero(after_html)
+assert bh[0]==ah[0] and bh[2]==ah[2], "HTML outside hero changed"
+def original_cta(s):
+    return re.search(r'<div class="actions">.*?</div>\s*<p class="micro">.*?</p>',s,re.S).group()
+assert original_cta(bh[1])==original_cta(ah[1]), "CTA content changed"
+def dashboard(s):
+    return s[s.index('<div class="sample"'):s.index('</div>\n      </div>',s.index('<div class="sample"'))+len('</div>\n      </div>')]
+assert dashboard(bh[1])==dashboard(ah[1]), "dashboard changed"
 assert (BASE / "assets/system.css").read_bytes() == (ROOT / "assets/system.css").read_bytes()
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
@@ -39,7 +55,7 @@ MEASURE = """() => {
     font:document.fonts.check('400 16px Manrope'),fontFace:[...document.fonts].map(f=>({family:f.family,status:f.status})),
     sections:nodes.map(n=>({id:n.id||n.className,top:n.getBoundingClientRect().top,bottom:n.getBoundingClientRect().bottom,
       heading:n.querySelector('h2')?.innerText||'',height:n.getBoundingClientRect().height})),
-    heroText:h.innerText,links:[...document.querySelectorAll('a')].map(a=>[a.getAttribute('href'),a.innerText])};
+    heroText:h.innerText,heroTextNodes:[...h.querySelectorAll('h1,p,strong,h2,span,th,td,a')].map(e=>e.textContent.trim()).filter(Boolean).sort(),links:[...document.querySelectorAll('a')].map(a=>[a.getAttribute('href'),a.innerText])};
 }"""
 results=[]
 errors=[]
@@ -77,6 +93,10 @@ with sync_playwright() as p:
                 check(m["pain"]["top"]>=m["hero"]["bottom"]-1,"chapters overlap")
                 check(m["dashboard"]["bottom"]<=m["hero"]["bottom"]+1,"dashboard clipped")
                 check(m["buttons"]["bottom"]<=m["hero"]["bottom"]+1,"CTA clipped")
+                if w<=920:
+                    check(m["dashboard"]["bottom"]<=m["buttons"]["top"]+1,"mobile CTA appears before dashboard")
+                    check(m["title"]["bottom"]<=m["dashboard"]["top"]+1,"mobile title appears after dashboard")
+                    check(page.locator(".hero-grid > .sample").evaluate("e=>e.nextElementSibling.classList.contains('hero-cta')"),"DOM order is not product before CTA")
                 if w>=921:
                     check(m["pain"]["top"]>=m["viewport"]-1,"second chapter enters first viewport")
                     if h>=720 and w>=1280:
@@ -103,11 +123,11 @@ with sync_playwright() as p:
                 page.wait_for_timeout(150)
                 check(page.locator("#soluciones").evaluate("e=>e.getBoundingClientRect().top")>=page.locator(".site-header").evaluate("e=>e.getBoundingClientRect().bottom")-2,"anchor hidden behind header")
             context.close()
-        if pair["antes"]["heroText"]!=pair["despues"]["heroText"] or pair["antes"]["links"]!=pair["despues"]["links"]:
+        if pair["antes"]["heroTextNodes"]!=pair["despues"]["heroTextNodes"] or sorted(pair["antes"]["links"])!=sorted(pair["despues"]["links"]):
             errors.append(f"{w}x{h}: content or link changed")
         results.append({"size":f"{w}x{h}",**pair})
         before,after=pair["antes"],pair["despues"]
-        print(f"{w}x{h} | second chapter top: {before['pain']['top']:.0f} -> {after['pain']['top']:.0f} | dashboard bottom: {after['dashboard']['bottom']:.0f} | viewport: {after['viewport']} | overflow: {after['scrollWidth']-after['viewportWidth']}",flush=True)
+        print(f"{w}x{h} | second chapter top: {before['pain']['top']:.0f} -> {after['pain']['top']:.0f} | dashboard bottom: {after['dashboard']['bottom']:.0f} | viewport: {after['viewport']} | CTA top: {after['buttons']['top']:.0f} | overflow: {after['scrollWidth']-after['viewportWidth']}",flush=True)
     browser.close()
 (OUT/"measurements.json").write_text(json.dumps({"results":results,"errors":errors},ensure_ascii=False,indent=2),encoding="utf-8")
 print(f"Viewport pairs: {len(results)}; failures: {len(errors)}")
