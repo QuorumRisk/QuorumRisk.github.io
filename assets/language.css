@@ -19,6 +19,7 @@ html[lang="en"] .language-indicator { transform: translateX(var(--opt-w)); }
 .language-switch:has(a[hreflang="es"][aria-current="page"]) .language-indicator { transform: none; }
 .language-switch:has(a[hreflang="en"][aria-current="page"]) .language-indicator { transform: translateX(var(--opt-w)); }
 @media (max-width: 580px) { .language-switch { --opt-w: 38px; --opt-h: 38px; --pad: 2px; } }
+@media (max-width: 340px) { .language-switch { --opt-w: 34px; } }
 .language-switch a {
   position: relative; display: grid; place-items: center; width: var(--opt-w); height: var(--opt-h);
   border-radius: var(--r-pill); font: 700 12px/1 var(--font); letter-spacing: .02em;

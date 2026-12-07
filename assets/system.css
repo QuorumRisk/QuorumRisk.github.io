@@ -62,6 +62,7 @@ a { color: inherit; text-underline-offset: 4px; }
 button, input, select { font: inherit; }
 img, svg { max-width: 100%; }
 p { margin: 0; text-wrap: pretty; }
+li { text-wrap: pretty; }
 h1, h2, h3, h4 { margin: 0; font-family: var(--font); text-wrap: balance; overflow-wrap: break-word; }
 h1 { font-weight: 800; font-size: clamp(2.35rem, 4.5vw, 3.85rem); line-height: 1.07; letter-spacing: -.038em; color: var(--ink); }
 h2 { font-weight: 800; font-size: clamp(1.9rem, 3.2vw, 2.75rem); line-height: 1.13; letter-spacing: -.03em; color: var(--ink); }
@@ -181,13 +182,13 @@ h3 { font-weight: 700; font-size: clamp(1.18rem, 1.7vw, 1.38rem); line-height: 1
 @media (max-width: 580px) {
   :root { --gutter: 20px; --section: 60px; }
   html { scroll-padding-top: 84px; }
-  .header-content { min-height: 70px; column-gap: 8px; width: calc(100% - 28px); }
+  .header-content { min-height: 70px; column-gap: 8px; }
   .logo { gap: 6px; }
   .logo img { width: 24px; height: 29px; }
   .logo-text { font-size: 17px; }
   .mobile-nav summary { padding: 8px 12px; font-size: 13px; }
   .mobile-nav { position: static; }
-  .mobile-nav nav { right: 14px; top: calc(100% - 4px); width: min(260px, calc(100vw - 28px)); }
+  .mobile-nav nav { right: var(--gutter); top: calc(100% - 4px); width: min(260px, calc(100vw - 2 * var(--gutter))); }
   .header-cta { min-height: 44px; padding: 7px 13px; font-size: 12px; line-height: 1.2; }
   .footer .wrap { flex-direction: column; gap: 14px; }
 }
@@ -195,18 +196,26 @@ h3 { font-weight: 700; font-size: clamp(1.18rem, 1.7vw, 1.38rem); line-height: 1
    una segunda fila a todo el ancho. En una sola fila la acción comercial
    tendría que partirse en dos líneas de 11-12 px y, a 320 px, se montaría
    sobre la marca; así todo queda legible y con objetivos táctiles de 44 px. */
-@media (max-width: 460px) {
+@media (max-width: 500px) {
   html { scroll-padding-top: 122px; }
   .header-content { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "logo menu lang" "cta cta cta"; row-gap: 6px; padding-block: 7px 9px; }
   .header-cta { width: 100%; min-height: 42px; padding-block: 9px; font-size: 14px; }
   .header-cta[data-alt]::before { content: none; }
 }
 @media (max-width: 360px) {
-  .header-content { column-gap: 6px; width: calc(100% - 24px); }
+  .header-content { column-gap: 6px; }
   .logo { gap: 5px; }
   .logo img { width: 22px; height: 26px; }
   .logo-text { font-size: 16px; }
   .mobile-nav summary { padding: 8px 11px; font-size: 13px; }
+}
+/* Pantallas plegables y muy estrechas (menos de 340 px): la cabecera gana unos
+   píxeles de margen para que marca, menú e idioma sigan en una fila. */
+@media (max-width: 340px) {
+  .header-content { width: calc(100% - 24px); }
+  .logo img { width: 20px; height: 24px; }
+  .logo-text { font-size: 15px; }
+  .mobile-nav summary { padding: 8px 9px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
