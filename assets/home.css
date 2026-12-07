@@ -113,9 +113,6 @@
 .team-story h2 { margin-bottom: 24px; }
 .team-lead { margin-bottom: 20px; font-size: clamp(1.3rem, 2.2vw, 1.75rem); font-weight: 600; line-height: 1.38; letter-spacing: -.022em; color: var(--ink); }
 .team-story > p:not(.team-lead) { max-width: 56ch; color: var(--muted); }
-.team-toolset { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
-.team-toolset span { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--accent-text); }
-.team-toolset p { font-size: 15px; font-weight: 600; }
 .team-expertise {
   min-width: 0; padding: 32px 40px 28px; color: #fff;
   border: 1px solid transparent; border-radius: var(--r-panel);
@@ -203,7 +200,6 @@
 }
 .contact-panel strong { display: block; margin-bottom: 20px; font-size: 23px; line-height: 1.35; letter-spacing: -.02em; }
 .contact-panel .button { width: 100%; }
-.contact-panel .micro { text-align: center; color: var(--on-dark-muted); font-size: 14px; }
 .contact-panel .email { display: flex; justify-content: center; align-items: center; min-height: 44px; margin-top: 8px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; color: var(--on-dark-accent); }
 
 /* ---------- pie de portada ---------- */
@@ -262,4 +258,69 @@
   .faq-items { padding: 4px 20px 10px; }
   .contact-panel { padding: 26px 22px; }
   .footer-links { gap: 4px 22px; }
+}
+
+/* ---------- capítulos / viewport (issue #14) ----------
+   Solo distribución. La portada termina después de la primera pantalla
+   de escritorio; el contenido puede crecer sin recortes. La cabecera
+   sticky de escritorio mide 80px de contenido + 1px de borde.
+   svh evita saltos por cambios de la interfaz del navegador. */
+@media (min-width: 921px) {
+  .hero {
+    display: grid;
+    align-items: center;
+    min-height: calc(100vh - 81px);
+    min-height: calc(100svh - 81px);
+    padding-block: clamp(28px, 5vh, 72px);
+  }
+}
+
+/* En tablet y teléfono se conserva el desplazamiento natural: propuesta,
+   botones y tablero en ese orden, sin obligar a que todo quepa a la vez. */
+@media (max-width: 920px) {
+  .hero-grid { gap: 32px; }
+}
+@media (max-width: 580px) {
+  .hero { padding-block: 28px 48px; }
+  .hero-grid { gap: 28px; }
+  .hero h1 { margin-bottom: 18px; }
+  .hero .actions { margin-top: 24px; }
+  .hero .micro { margin-top: 14px; }
+  .pain { padding-top: var(--section); }
+  #chequeo { padding-top: 24px; }
+  .how, .contact { padding-block: var(--section); }
+}
+
+/* #14 follow-up: on narrow screens, show the analytical deliverable
+   before repeating the commercial CTAs already available in the header.
+   Real DOM order matches the mobile reading and keyboard order. */
+.hero-intro { min-width: 0; }
+.hero-cta { min-width: 0; }
+@media (min-width: 921px) {
+  .hero-grid {
+    grid-template-areas: ". sample" "intro sample" "cta sample" ". sample";
+    grid-template-rows: 1fr auto auto 1fr;
+    row-gap: 0;
+    align-items: center;
+  }
+  .hero-intro { grid-area: intro; align-self: end; }
+  .hero-cta { grid-area: cta; align-self: start; }
+  .hero-grid > .sample { grid-area: sample; }
+}
+@media (max-width: 920px) {
+  .hero-intro, .hero-cta { width: 100%; }
+  .hero-cta .actions { margin-top: 0; }
+  .hero-grid > .sample { justify-self: center; }
+}
+
+/* #14: founder-approved copy reductions; no new visual tokens. */
+.team-story > p:last-child { margin-bottom: 0; }
+.contact-panel .email { margin-top: 12px; }
+.footer .wrap { align-items: center; }
+.footer p { margin-top: 4px; }
+@media (max-width: 580px) {
+  .team-layout, .contact-grid { gap: 28px; }
+  .team-story h2 { margin-bottom: 18px; }
+  .team-lead { margin-bottom: 16px; }
+  .footer .wrap { align-items: flex-start; gap: 8px; }
 }
