@@ -1,0 +1,337 @@
+// Bilingual header and ES/EN switch: real-browser checks.
+//
+//   node docs/design/tests/header_language.mjs            (chromium)
+//   QR_BROWSER=firefox node docs/design/tests/header_language.mjs
+//   QR_BROWSER=webkit  node docs/design/tests/header_language.mjs
+//
+// Optional: QR_PLAYWRIGHT (path to the playwright package), QR_EXECUTABLE (browser
+// binary), QR_FONT (local Manrope[wght].ttf, served in place of Google Fonts),
+// QR_OUT (evidence folder, default /tmp/qr-header-evidence), QR_QUICK=1 (fewer sizes),
+// QR_BASE_URL (test a deployed site, e.g. https://quorumrisk.co, instead of this checkout).
+// Every external request other than Google Fonts (and QR_BASE_URL) is blocked.
+import { createRequire } from 'node:module';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const pw = require(process.env.QR_PLAYWRIGHT || 'playwright');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const BROWSER = process.env.QR_BROWSER || 'chromium';
+const OUT = process.env.QR_OUT || '/tmp/qr-header-evidence';
+const FONT = process.env.QR_FONT ? fs.readFileSync(process.env.QR_FONT) : null;
+const BASE = (process.env.QR_BASE_URL || '').replace(/\/$/, '');
+fs.mkdirSync(OUT, { recursive: true });
+
+const PAIRS = [
+  ['/', '/en/'], ['/chequeo/', '/en/chequeo/'], ['/prediccion-de-mora/', '/en/prediccion-de-mora/'],
+  ['/recuperacion-de-cartera-morosa/', '/en/recuperacion-de-cartera-morosa/'],
+  ['/diagnostico-y-tablero-de-cartera/', '/en/diagnostico-y-tablero-de-cartera/'],
+  ['/auditoria-de-modelos/', '/en/auditoria-de-modelos/'], ['/casos/alerta-temprana/', '/en/casos/alerta-temprana/'],
+  ['/casos/recuperacion-de-cartera/', '/en/casos/recuperacion-de-cartera/'], ['/privacidad/', '/en/privacidad/'],
+];
+const INFO = PAIRS.filter(([es]) => es !== '/chequeo/');
+const ALL_SIZES = [[1920, 1080], [1728, 864], [1536, 864], [1440, 900], [1366, 768], [1280, 720], [1152, 648], [1024, 768],
+  [820, 1180], [768, 1024], [430, 932], [390, 844], [375, 812], [360, 800], [320, 568],
+  [1180, 820], [932, 430], [844, 390], [568, 320], [1000, 700], [700, 900], [500, 900], [460, 800]];
+const SIZES = process.env.QR_QUICK ? [[1440, 900], [1024, 768], [390, 844], [320, 568]] : ALL_SIZES;
+const LIVE_SIZES = [[1440, 900], [1280, 720], [1024, 768], [768, 1024], [390, 844], [320, 568]];
+
+let checks = 0; const failures = [];
+const check = (ok, label) => { checks++; if (!ok) { failures.push(label); console.log('FAIL', label); } return ok; };
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.json': 'application/json' };
+function serve(root) {
+  return new Promise((resolve) => {
+    const srv = http.createServer((req, res) => {
+      const u = new URL(req.url, 'http://x'); const p = decodeURIComponent(u.pathname);
+      let f = path.join(root, p);
+      if (!f.startsWith(root)) { res.writeHead(403); return res.end(); }
+      try {
+        if (fs.statSync(f).isDirectory()) {
+          if (!p.endsWith('/')) { res.writeHead(301, { Location: p + '/' + u.search }); return res.end(); }
+          f = path.join(f, 'index.html');
+        }
+        const body = fs.readFileSync(f);
+        res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(body);
+      } catch { res.writeHead(404, { 'Content-Type': 'text/html' }); res.end('<!doctype html><title>404</title>'); }
+    });
+    srv.listen(0, '127.0.0.1', () => resolve({ srv, origin: `http://127.0.0.1:${srv.address().port}` }));
+  });
+}
+
+async function newContext(browser, opts) {
+  const ctx = await browser.newContext({ deviceScaleFactor: 1, ...opts });
+  await ctx.route('**/*', (r) => {
+    const u = new URL(r.request().url());
+    if (u.hostname === '127.0.0.1' || (BASE && u.origin === BASE)) return r.continue();
+    if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
+      if (!FONT) return r.continue();
+      if (u.hostname === 'fonts.googleapis.com') return r.fulfill({ status: 200, contentType: 'text/css', body: "@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/local.ttf) format('truetype')}" });
+      return r.fulfill({ status: 200, contentType: 'font/ttf', body: FONT, headers: { 'Access-Control-Allow-Origin': '*' } });
+    }
+    return r.abort();
+  });
+  return ctx;
+}
+const settle = (page) => page.evaluate(async () => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
+
+// Geometry of every visible header part, keyed by role.
+const GEOMETRY = () => {
+  const out = {}; const h = document.querySelector('.site-header');
+  const box = (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
+  const vis = (e) => e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  out.header = box(h);
+  const q = (k, s) => { const e = h.querySelector(s); if (vis(e)) out[k] = box(e); };
+  q('logo', '.logo'); q('menu', '.mobile-nav summary'); q('switch', '.language-switch'); q('cta', '.header-cta'); q('indicatorTrack', '.language-switch');
+  h.querySelectorAll('.nav > a').forEach((a, i) => { if (vis(a)) out['nav' + i] = box(a); });
+  h.querySelectorAll('.language-switch a').forEach((a) => { if (vis(a)) out['lang-' + a.hreflang] = box(a); });
+  return out;
+};
+// Overlaps, clipping, truncation and overflow inside the header.
+const HEADER_HEALTH = () => {
+  const h = document.querySelector('.site-header');
+  const items = [...h.querySelectorAll('.logo, .nav > a, .mobile-nav summary, .language-switch, .header-cta')].filter((e) => e.getClientRects().length);
+  const r = items.map((e) => e.getBoundingClientRect());
+  const overlaps = [];
+  for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
+    const a = r[i], b = r[j];
+    if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) overlaps.push(items[i].className + ' x ' + items[j].className);
+  }
+  const outside = items.filter((e, i) => r[i].left < -0.5 || r[i].right > innerWidth + 0.5).map((e) => e.className);
+  const truncated = [...h.querySelectorAll('.nav > a, .mobile-nav summary, .header-cta, .language-switch a, .logo-text')]
+    .filter((e) => e.getClientRects().length && (e.scrollWidth > e.clientWidth + 1)).map((e) => e.className || e.textContent);
+  const ctaLines = (() => { const c = h.querySelector('.header-cta'); const range = document.createRange(); range.selectNodeContents(c); return new Set([...range.getClientRects()].map((x) => Math.round(x.top))).size; })();
+  const options = [...h.querySelectorAll('.language-switch a')].filter((a) => a.getBoundingClientRect().width > 20).length;
+  return { overlaps, outside, truncated, ctaLines, options, overflow: document.documentElement.scrollWidth - innerWidth };
+};
+// Click or tap at the element centre. locator.click() may scroll the page to reveal
+// a sticky element, which would move the reading position under test.
+async function press(page, selector, touch) {
+  const b = await page.locator(selector).boundingBox();
+  if (touch) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+  else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+}
+const near = (a, b, tol = 1) => Object.keys(a).length === Object.keys(b).length &&
+  Object.keys(a).every((k) => b[k] && a[k].every((v, i) => Math.abs(v - b[k][i]) <= tol));
+const diff = (a, b) => Object.keys({ ...a, ...b }).filter((k) => !a[k] || !b[k] || a[k].some((v, i) => Math.abs(v - b[k][i]) > 1)).join(',');
+
+const { srv, origin } = BASE ? { srv: { close() {} }, origin: BASE } : await serve(ROOT);
+const launchOpts = { args: BROWSER === 'chromium' ? ['--no-sandbox'] : [] };
+if (process.env.QR_EXECUTABLE) launchOpts.executablePath = process.env.QR_EXECUTABLE;
+const browser = await pw[BROWSER].launch(launchOpts);
+const consoleErrors = [];
+const watch = (page) => {
+  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(`${page.url()} ${m.text()}`); });
+  page.on('pageerror', (e) => consoleErrors.push(`${page.url()} ${e.message}`));
+};
+
+// 1. Full loads: identical header geometry ES/EN, nothing overlaps, both languages visible.
+const rows = [];
+for (const [w, h] of SIZES) {
+  const ctx = await newContext(browser, { viewport: { width: w, height: h }, reducedMotion: 'reduce' });
+  const page = await ctx.newPage(); watch(page);
+  for (const [es, en] of PAIRS) {
+    const g = {}, health = {};
+    for (const p of [es, en]) {
+      await page.goto(origin + p); await settle(page);
+      g[p] = await page.evaluate(GEOMETRY); health[p] = await page.evaluate(HEADER_HEALTH);
+      const k = `${w}x${h} ${p}`; const x = health[p];
+      check(x.overlaps.length === 0, `${k} header overlap ${x.overlaps}`);
+      check(x.outside.length === 0, `${k} header item outside viewport ${x.outside}`);
+      check(x.truncated.length === 0, `${k} truncated label ${x.truncated}`);
+      check(x.options === 2, `${k} both languages visible`);
+      check(x.overflow <= 0, `${k} horizontal overflow ${x.overflow}`);
+      check(x.ctaLines === 1, `${k} header CTA on one line`);
+    }
+    const same = near(g[es], g[en]);
+    check(same, `${w}x${h} ${es} header geometry ES/EN (${diff(g[es], g[en])})`);
+    rows.push({ size: `${w}x${h}`, page: es, header: g[es].header, same });
+  }
+  await ctx.close();
+}
+console.log(`geometry: ${rows.length} page pairs compared`);
+
+// 2. Live switch on informational pages: same document, same geometry, correct URL, metadata and content.
+const STATIC = async (page, p) => { await page.goto(origin + p); await settle(page); return page.evaluate(() => ({
+  lang: document.documentElement.lang, title: document.title,
+  canonical: document.querySelector('link[rel=canonical]').href,
+  description: document.querySelector('meta[name=description]')?.content,
+  og: [...document.querySelectorAll('meta[property^="og:"]')].map((m) => m.getAttribute('property') + '=' + m.content).join('|'),
+  alternates: [...document.querySelectorAll('link[rel=alternate][hreflang]')].map((l) => l.hreflang + '=' + l.href).join('|'),
+  ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent).join('|'),
+  header: document.querySelector('.site-header').textContent.replace(/\s+/g, ' ').trim(),
+  main: document.querySelector('main').textContent.replace(/\s+/g, ' ').trim(),
+  footer: document.querySelector('footer').textContent.replace(/\s+/g, ' ').trim(),
+})); };
+const CURRENT = (page) => page.evaluate(() => ({
+  lang: document.documentElement.lang, title: document.title,
+  canonical: document.querySelector('link[rel=canonical]').href,
+  description: document.querySelector('meta[name=description]')?.content,
+  og: [...document.querySelectorAll('meta[property^="og:"]')].map((m) => m.getAttribute('property') + '=' + m.content).join('|'),
+  alternates: [...document.querySelectorAll('link[rel=alternate][hreflang]')].map((l) => l.hreflang + '=' + l.href).join('|'),
+  ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent).join('|'),
+  header: document.querySelector('.site-header').textContent.replace(/\s+/g, ' ').trim(),
+  main: document.querySelector('main').textContent.replace(/\s+/g, ' ').trim(),
+  footer: document.querySelector('footer').textContent.replace(/\s+/g, ' ').trim(),
+}));
+const settledSwitch = (page, lang) => page.waitForFunction((l) => document.documentElement.lang === l && !document.querySelector('.language-switch[aria-busy]') && !document.documentElement.matches(':active-view-transition'), lang, { timeout: 8000 }).catch(() =>
+  page.waitForFunction((l) => document.documentElement.lang === l && !document.querySelector('.language-switch[aria-busy]'), lang, { timeout: 8000 }));
+
+{
+  const ctx = await newContext(browser, { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const ref = await ctx.newPage();
+  const expected = {};
+  for (const [es, en] of INFO) { expected[es] = await STATIC(ref, es); expected[en] = await STATIC(ref, en); }
+  await ctx.close();
+  for (const [w, h] of LIVE_SIZES) {
+    const ctx2 = await newContext(browser, { viewport: { width: w, height: h }, reducedMotion: 'no-preference', hasTouch: w < 600, isMobile: false });
+    const page = await ctx2.newPage(); watch(page);
+    for (const [es, en] of INFO) {
+      const k = `${w}x${h} ${es}`;
+      await page.goto(origin + es); await settle(page);
+      await page.evaluate(() => { window.__qrMarker = 'same-document'; });
+      const before = await page.evaluate(GEOMETRY);
+      await press(page, '.language-switch a[hreflang="en"]', w < 600);
+      await settledSwitch(page, 'en'); await settle(page);
+      const after = await page.evaluate(GEOMETRY);
+      check(near(before, after), `${k} live switch keeps header geometry (${diff(before, after)})`);
+      check(await page.evaluate(() => window.__qrMarker === 'same-document'), `${k} no full reload`);
+      check(new URL(page.url()).pathname === en, `${k} URL is ${en}`);
+      const now = await CURRENT(page);
+      for (const f of ['lang', 'title', 'canonical', 'description', 'og', 'alternates', 'ld', 'header', 'main', 'footer']) check(now[f] === expected[en][f], `${k} ${f} matches the static English page`);
+      await press(page, '.language-switch a[hreflang="es"]', w < 600);
+      await settledSwitch(page, 'es'); await settle(page);
+      const back = await CURRENT(page);
+      check(back.main === expected[es].main && back.canonical === expected[es].canonical && back.header === expected[es].header, `${k} switching back restores Spanish`);
+      check(await page.evaluate(() => window.__qrMarker === 'same-document'), `${k} no reload on the way back`);
+      check(near(before, await page.evaluate(GEOMETRY)), `${k} geometry after round trip`);
+    }
+    await ctx2.close();
+  }
+}
+
+// 3. Reading position, FAQ state, history and focus.
+{
+  const ctx = await newContext(browser, { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const page = await ctx.newPage(); watch(page);
+  const at = () => page.evaluate(() => {
+    const line = document.querySelector('.site-header').getBoundingClientRect().bottom + 8;
+    const s = [...document.querySelectorAll('main > section')].find((x) => x.getBoundingClientRect().bottom > line);
+    const r = s.getBoundingClientRect();
+    return { id: s.id || [...s.parentElement.children].indexOf(s), f: (line - r.top) / r.height, y: scrollY };
+  });
+  for (const [p, sel, lang] of [['/', '#casos .card:nth-child(2) p', 'en'], ['/', '#preguntas', 'en'], ['/en/', '#confidencialidad .trust-item:nth-child(2)', 'es'], ['/prediccion-de-mora/', 'main > section:nth-of-type(3)', 'en']]) {
+    await page.goto(origin + p); await settle(page);
+    await page.evaluate((s) => { const e = document.querySelector(s); const y = e.getBoundingClientRect().top + scrollY - 160; document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, y); }, sel);
+    await settle(page);
+    const b = await at();
+    await press(page, `.language-switch a[hreflang="${lang}"]`); await settledSwitch(page, lang); await settle(page);
+    const a = await at();
+    check(a.id === b.id && Math.abs(a.f - b.f) < 0.12, `${p} reading position kept: section ${b.id} -> ${a.id}, fraction ${b.f.toFixed(2)} -> ${a.f.toFixed(2)}`);
+  }
+  await page.goto(origin + '/'); await settle(page);
+  await page.evaluate(() => { const g = document.querySelectorAll('.faq-group'); g[1].open = true; document.documentElement.style.scrollBehavior = 'auto'; g[1].scrollIntoView(); window.__qrMarker = 1; });
+  await press(page, '.language-switch a[hreflang="en"]'); await settledSwitch(page, 'en');
+  check(JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.faq-group')].map((x) => x.open))) === '[false,true,false]', 'FAQ open state kept');
+  await page.goBack(); await settledSwitch(page, 'es');
+  check(await page.evaluate(() => window.__qrMarker === 1) && new URL(page.url()).pathname === '/', 'history back returns to Spanish without reload');
+  check(await page.evaluate(() => document.querySelectorAll('.faq-group')[1].open), 'FAQ state survives history back');
+  await page.goForward(); await settledSwitch(page, 'en');
+  check(await page.evaluate(() => window.__qrMarker === 1) && new URL(page.url()).pathname === '/en/', 'history forward returns to English without reload');
+  // Keyboard: focus stays on the selector after Enter.
+  await page.goto(origin + '/prediccion-de-mora/'); await settle(page);
+  await page.locator('.language-switch a[hreflang="en"]').focus();
+  await page.keyboard.press('Enter'); await settledSwitch(page, 'en');
+  check(await page.evaluate(() => document.activeElement?.closest('.language-switch') !== null), 'keyboard focus stays on the selector');
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Enter'); await settledSwitch(page, 'es');
+  check(new URL(page.url()).pathname === '/prediccion-de-mora/', 'keyboard switches back to Spanish');
+  await ctx.close();
+}
+
+// 4. Indicator motion: slides smoothly with motion, does not travel with reduced motion.
+{
+  for (const motion of ['no-preference', 'reduce']) {
+    const ctx = await newContext(browser, { viewport: { width: 1440, height: 900 }, reducedMotion: motion });
+    const page = await ctx.newPage(); watch(page);
+    await page.goto(origin + '/'); await settle(page);
+    await page.locator('.language-switch').hover(); await page.waitForTimeout(600);
+    // Slow every animation down so frames can be sampled reliably.
+    await page.addStyleTag({ content: '::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:1400ms!important}.language-indicator{transition-duration:1400ms!important}' });
+    const x0 = await page.evaluate(() => document.querySelector('.language-switch').getBoundingClientRect().x);
+    await press(page, '.language-switch a[hreflang="en"]');
+    const xs = [];
+    for (let i = 0; i < 7; i++) {
+      await page.waitForTimeout(150);
+      const shot = await page.screenshot({ clip: { x: x0, y: 18, width: 100, height: 46 } });
+      fs.writeFileSync(`${OUT}/${BROWSER}-indicator-${motion}-${i}.png`, shot);
+      xs.push(await page.evaluate(async (b64) => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+        const { data } = g.getImageData(0, 0, c.width, c.height); let sx = 0, n = 0;
+        for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const o = (y * c.width + x) * 4; if (data[o] < 60 && data[o + 1] < 80 && data[o + 2] < 110) { sx += x; n++; } }
+        return n > 150 ? +(sx / n).toFixed(1) : null;
+      }, shot.toString('base64')));
+    }
+    await settledSwitch(page, 'en');
+    const valid = xs.filter((v) => v !== null);
+    const distinct = new Set(valid.map((v) => Math.round(v / 3))).size;
+    if (motion === 'no-preference') check(valid.length >= 5 && distinct >= 3 && valid[valid.length - 1] > valid[0], `${BROWSER} indicator slides (${xs.join(',')})`);
+    else check(distinct <= 2, `${BROWSER} reduced motion: indicator does not travel (${xs.join(',')})`);
+    await ctx.close();
+  }
+}
+
+// 5. Chequeo: ordinary navigation, guarded when an analysis exists.
+{
+  const ctx = await newContext(browser, { viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage(); watch(page);
+  await page.goto(origin + '/chequeo/'); await settle(page);
+  const g0 = await page.evaluate(GEOMETRY);
+  await page.evaluate(() => { window.__qrMarker = 1; });
+  await press(page, '.language-switch a[hreflang="en"]');
+  await page.waitForURL('**/en/chequeo/'); await settle(page);
+  check(await page.evaluate(() => document.documentElement.lang === 'en' && window.__qrMarker === undefined), 'chequeo switches by ordinary navigation');
+  check(near(g0, await page.evaluate(GEOMETRY)), 'chequeo header geometry ES/EN');
+  await page.goto(origin + '/chequeo/'); await settle(page);
+  await page.locator('#qc-sample').click(); await page.locator('#qc-results:not([hidden])').waitFor({ timeout: 20000 });
+  let asked = '';
+  page.once('dialog', (dlg) => { asked = dlg.message(); dlg.dismiss(); });
+  await press(page, '.language-switch a[hreflang="en"]'); await page.waitForTimeout(500);
+  check(asked.includes('análisis') && new URL(page.url()).pathname === '/chequeo/' && await page.locator('#qc-results').isVisible(), 'chequeo: cancelling keeps the analysis');
+  page.once('dialog', (dlg) => dlg.accept());
+  await press(page, '.language-switch a[hreflang="en"]'); await page.waitForURL('**/en/chequeo/');
+  check(await page.evaluate(() => document.documentElement.lang) === 'en', 'chequeo: confirming changes the language');
+  await ctx.close();
+}
+
+// 6. Without JavaScript the selector is an ordinary link.
+{
+  const ctx = await newContext(browser, { viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto(origin + '/privacidad/'); await page.locator('.language-switch a[hreflang="en"]').click();
+  await page.waitForURL('**/en/privacidad/');
+  check(await page.locator('html').getAttribute('lang') === 'en', 'no-JS fallback navigates');
+  await ctx.close();
+}
+
+// 7. Mobile menu opens below the header and inside the viewport, in both languages.
+for (const [w, h] of [[390, 844], [320, 568], [768, 1024]]) {
+  const ctx = await newContext(browser, { viewport: { width: w, height: h }, hasTouch: true });
+  const page = await ctx.newPage(); watch(page);
+  for (const p of ['/', '/en/']) {
+    await page.goto(origin + p); await settle(page);
+    await page.locator('.mobile-nav summary').tap();
+    const r = await page.evaluate(() => { const n = document.querySelector('.mobile-nav nav').getBoundingClientRect(); const hb = document.querySelector('.site-header').getBoundingClientRect(); return { left: n.left, right: n.right, top: n.top, bottom: n.bottom, hb: hb.bottom }; });
+    check(r.left >= 0 && r.right <= w && r.bottom <= h && r.top >= r.hb - 6, `${w}x${h} ${p} menu panel placement`);
+    await page.screenshot({ path: `${OUT}/${BROWSER}-menu-${w}${p === '/' ? '-es' : '-en'}.png` });
+  }
+  await ctx.close();
+}
+
+check(consoleErrors.length === 0, `console errors: ${consoleErrors.slice(0, 5).join(' | ')}`);
+await browser.close(); srv.close();
+fs.writeFileSync(`${OUT}/${BROWSER}-geometry.json`, JSON.stringify(rows, null, 1));
+console.log(`${BROWSER}: ${checks} checks, ${failures.length} failures`);
+process.exit(failures.length ? 1 : 0);

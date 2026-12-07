@@ -1,0 +1,91 @@
+name: Bilingual header and language switch (real browsers)
+on:
+  push:
+    branches: ['claude/header-bilingue-estable']
+  pull_request:
+    paths: ['**/*.html', 'assets/**', 'docs/design/tests/header_language.mjs', '.github/workflows/header-language.yml']
+  workflow_run:
+    workflows: ['pages-build-deployment']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  site:
+    # The checkout under test, in Chromium, Firefox and WebKit.
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node docs/design/tests/header_language.mjs
+        env:
+          QR_BROWSER: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: header-language-${{ matrix.browser }}
+          path: /tmp/qr-header-evidence/
+          retention-days: 14
+  bilingual-regression:
+    # Existing bilingual and data-check regression suite (issue 16), unchanged.
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python docs/design/tests/test_i18n.py
+  production:
+    # After every GitHub Pages deployment (or on demand): the same checks against quorumrisk.co.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Wait until the deployed site serves this commit's header
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://quorumrisk.co/?ci=$GITHUB_RUN_ID-$i" | grep -q 'language-indicator'; then exit 0; fi
+            sleep 20
+          done
+          echo "Deployed site does not serve the new header yet"; exit 1
+      - run: node docs/design/tests/header_language.mjs
+        env:
+          QR_BROWSER: ${{ matrix.browser }}
+          QR_BASE_URL: https://quorumrisk.co
+          QR_OUT: /tmp/qr-header-production
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-${{ matrix.browser }}
+          path: /tmp/qr-header-production/
+          retention-days: 14
