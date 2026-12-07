@@ -43,3 +43,21 @@ html[lang="en"] .priority-table td:nth-child(2)::before{content:none}
   .language-switch a { transition: none; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0s; }
 }
+
+/* Persistent two-position indicator, using the existing corporate palette. */
+.language-switch{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:3px}
+.language-switch::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);background:var(--navy);border-radius:var(--r-pill);box-shadow:var(--shadow-soft);transition:transform 220ms var(--ease)}
+.language-switch:has(a[hreflang="en"][aria-current="page"])::before{transform:translateX(100%)}
+.language-switch a[aria-current="page"]{background:transparent;color:#fff}
+@media(hover:hover){.language-switch a:not([aria-current="page"]):hover{background:transparent;color:var(--accent-text)}}
+@media(max-width:580px){
+ .header-content:has(.language-switch){display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding-block:8px}
+ .header-content:has(.language-switch) .language-switch{padding:3px}
+ .header-content:has(.language-switch) .language-switch a[aria-current="page"]{display:inline-flex}
+ .header-content:has(.language-switch) .language-switch a{min-width:36px;min-height:40px;padding:4px}
+ .header-content:has(.language-switch) .right{margin-left:auto}
+ .header-content:has(.language-switch) .header-cta{max-width:110px;white-space:normal}
+ .header-content:has(.language-switch) .mobile-nav{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){.language-switch::before{transition:none}}
+@media(forced-colors:active){.language-switch a[aria-current="page"]{background:Highlight;color:HighlightText}}
