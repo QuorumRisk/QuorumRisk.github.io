@@ -1,0 +1,29 @@
+/* Language control: uses existing corporate design tokens. */
+.language-switch{display:inline-flex;flex:none;align-items:center;padding:3px;gap:2px;border-radius:var(--r-pill);background:var(--fill-pearl);border:1px solid var(--line);box-shadow:var(--shadow-soft)}
+.language-switch a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:34px;padding:5px 8px;border-radius:var(--r-pill);font:700 12px/1 var(--font);text-decoration:none;color:var(--ink)}
+.language-switch a[aria-current="page"]{background:var(--navy);color:#fff}
+@media(hover:hover){.language-switch a:not([aria-current="page"]):hover{background:var(--accent-hi)}}
+@media(max-width:1100px){.language-switch a{min-width:30px;padding:5px 6px}}
+@media(max-width:580px){.header-content:has(.language-switch){flex-wrap:wrap;column-gap:6px;row-gap:4px;padding-block:6px}.header-content:has(.language-switch) .right{margin-left:auto;gap:6px}.language-switch a{min-width:27px;min-height:36px;padding:4px 5px}}
+@media(max-width:360px){.header-content:has(.language-switch) .right{justify-content:flex-end}}
+html[lang="en"] .priority-table td:nth-child(2)::before{content:none}
+@media(max-width:580px){html[lang="en"] .priority-table td:nth-child(2)::before{content:"Probability of payment  "}}
+
+/* Allow the language control without crowding navigation. */
+@media(max-width:1180px){
+  .header-content:has(.language-switch) .nav{display:none}
+  .header-content:has(.language-switch) .mobile-nav{display:block;margin-left:auto}
+}
+@media(max-width:580px){
+  .header-content:has(.language-switch){flex-wrap:nowrap;padding-block:0}
+  .header-content:has(.language-switch) .right{margin-left:0}
+  .header-content:has(.language-switch) .language-switch a[aria-current="page"]{display:none}
+  .header-content:has(.language-switch) .language-switch{padding:2px}
+  .header-content:has(.language-switch) .language-switch a{min-width:29px}
+  .header-content:has(.language-switch) .header-cta{max-width:92px;padding-inline:7px}
+}
+@media(max-width:360px){
+  .header-content:has(.language-switch) .mobile-nav summary{padding-inline:7px}
+  .header-content:has(.language-switch) .logo-text{font-size:14px}
+  .header-content:has(.language-switch) .header-cta{max-width:87px;padding-inline:6px}
+}

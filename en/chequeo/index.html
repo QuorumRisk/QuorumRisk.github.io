@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f3f2">
+<title>Free data quality check | Quórum Risk</title>
+<meta name="description" content="Assess the completeness, descriptive statistics, duplicates and outliers in your receivables data for free. Your file is analyzed in your browser and never leaves your device.">
+<link rel="canonical" href="https://quorumrisk.co/en/chequeo/">
+<meta property="og:title" content="Free data quality check | Quórum Risk">
+<meta property="og:description" content="Completeness, descriptive statistics, duplicates and outliers for each variable, in your browser without uploading your file.">
+<meta property="og:url" content="https://quorumrisk.co/en/chequeo/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/chequeo.css">
+<style id="qc-css">
+.qc-metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.qc-metric{background:#fff;border:1px solid #d5d9de;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.qc-metric span{font-size:12px;color:#535b68}
+.qc-metric strong{font-size:22px;color:#151d29;font-variant-numeric:tabular-nums}
+.qc-score-card{margin-top:16px;display:grid;grid-template-columns:220px 1fr;gap:28px;background:#fff;border:1px solid #d5d9de;border-radius:8px;padding:22px 24px;align-items:center}
+.qc-score{display:flex;flex-direction:column;align-items:flex-start}
+.qc-score-num{font-size:56px;line-height:1;font-weight:700;color:#151d29;font-variant-numeric:tabular-nums}
+.qc-score-of{font-size:13px;color:#535b68;margin-top:4px}
+.qc-score-band{margin-top:12px;font-size:14px;font-weight:700;color:#19273c;background:#f2bc6940;border-radius:4px;padding:4px 8px}
+.qc-parts{display:grid;gap:12px}
+.qc-part-head{display:flex;justify-content:space-between;font-size:13px;color:#151d29;margin-bottom:5px}
+.qc-micro{font-size:12px;color:#535b68;margin:4px 0 0}
+.qc-bar{display:inline-block;width:100%;height:8px;border-radius:5px;background:#e6e9ed;overflow:hidden;vertical-align:middle}
+.qc-bar>span{display:block;height:100%;border-radius:5px}
+.qc-good>span{background:#3f8f5f}.qc-warn>span{background:#d99a2b}.qc-bad>span{background:#c4523f}
+.qc-h3{font-size:20px;margin:34px 0 14px;color:#151d29}
+.qc-alerts{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.qc-alert{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #d5d9de;border-left-width:4px;border-radius:6px;padding:10px 14px;font-size:14px;color:#151d29}
+.qc-alert.qc-alta{border-left-color:#c4523f}.qc-alert.qc-media{border-left-color:#d99a2b}.qc-alert.qc-baja{border-left-color:#8e98a8}
+.qc-level{flex:none;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#535b68;min-width:44px;padding-top:2px}
+.qc-vars{display:grid;gap:8px}
+.qc-var{background:#fff;border:1px solid #d5d9de;border-radius:6px}
+.qc-var summary{cursor:pointer;display:grid;grid-template-columns:200px 118px 170px minmax(0,1fr) 72px;gap:14px;align-items:center;padding:12px 16px;font-size:14px;color:#151d29;list-style:none}
+.qc-var summary::-webkit-details-marker{display:none}
+.qc-var[open] summary{border-bottom:1px solid #e6e9ed}
+.qc-var-name{font-weight:700;overflow-wrap:anywhere}
+.qc-type{font-size:12px;color:#19273c;background:#cad6e8;border-radius:4px;padding:2px 8px;justify-self:start}
+.qc-var-fill{display:flex;gap:8px;align-items:center;font-size:12px;color:#535b68;font-variant-numeric:tabular-nums}
+.qc-var-teaser{font-size:13px;color:#535b68;overflow-wrap:anywhere}
+.qc-var-flag{font-size:12px;font-weight:700;color:#9a3a2a;white-space:nowrap;justify-self:end}
+.qc-var-body{padding:16px}
+.qc-detail-grid{display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start}
+.qc-kv,.qc-top{border-collapse:collapse;font-size:13px;width:100%;max-width:560px}
+.qc-kv th,.qc-kv td,.qc-top th,.qc-top td{border-bottom:1px solid #eceef1;padding:6px 8px;text-align:left;vertical-align:top}
+.qc-kv th{color:#535b68;font-weight:500;width:46%}
+.qc-kv td,.qc-top td{font-variant-numeric:tabular-nums;color:#151d29}
+.qc-top{margin-top:14px}
+.qc-top th{color:#535b68;font-weight:600}
+.qc-hist-wrap{margin:0}
+.qc-hist{width:100%;height:auto;display:block}
+.qc-hist rect{fill:#2a4163}
+.qc-hist-axis{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#535b68;margin-top:4px}
+.qc-issues{margin:14px 0 0;padding-left:18px;font-size:13px;color:#151d29}
+.qc-note{font-size:13px;color:#535b68;margin:12px 0 0}
+.qc-privacy{color:#9a3a2a}
+.qc-check{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.qc-check li{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #d5d9de;border-radius:6px;padding:10px 14px;font-size:14px;color:#151d29}
+.qc-tag{flex:none;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:4px;padding:3px 8px}
+.is-ok .qc-tag{background:#3f8f5f22;color:#2f6e48}.is-no .qc-tag{background:#c4523f22;color:#9a3a2a}
+@media(max-width:860px){.qc-metrics{grid-template-columns:repeat(2,1fr)}.qc-score-card{grid-template-columns:1fr}.qc-var summary{grid-template-columns:1fr auto;gap:8px}.qc-var-fill,.qc-var-teaser{grid-column:1/-1}.qc-detail-grid{grid-template-columns:1fr}}
+@media print{.qc-var summary{grid-template-columns:200px 118px 170px minmax(0,1fr) 72px}}
+</style>
+<link rel="alternate" hreflang="es" href="https://quorumrisk.co/chequeo/"><link rel="alternate" hreflang="en" href="https://quorumrisk.co/en/chequeo/"><link rel="alternate" hreflang="x-default" href="https://quorumrisk.co/chequeo/"><link rel="stylesheet" href="/assets/language.css"></head>
+<body>
+
+  <header class="site-header"><div class="wrap header-content">
+    <a class="logo" href="/en/" aria-label="Quórum Risk, home">
+      <img src="/assets/brand/q-yellow-light.svg" alt="" width="33" height="39">
+      <span class="logo-text">Quórum <span>Risk</span></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation"><a href="/en/#soluciones">Services</a><a href="/en/#casos">Case studies</a><a href="/en/#como-empezamos">How we work</a></nav>
+    <details class="mobile-nav"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="/en/">Home</a><a href="/en/#soluciones">Services</a><a href="/en/#casos">Technical case studies</a><a href="/en/#como-empezamos">How we work</a><a href="https://cal.com/quorumrisk">Book a meeting</a></nav></details>
+    <div class="right"><nav class="language-switch" aria-label="Language"><a href="/chequeo/" hreflang="es" lang="es">ES</a><a href="/en/chequeo/" hreflang="en" lang="en" aria-current="page">EN</a></nav><a class="header-cta" href="https://cal.com/quorumrisk">Book a meeting</a></div>
+  </div></header>
+  <main>
+    <section class="qc-hero" aria-labelledby="qc-titulo"><div class="wrap qc-hero-grid">
+      <div>
+        <p class="qc-eyebrow">Free tool</p>
+        <h1 id="qc-titulo">Data quality check</h1>
+        <p class="qc-lead">Before building a model or deciding which accounts to collect from, understand the condition of your data. Select your receivables report or any Excel or CSV dataset to assess completeness, descriptive statistics and outliers for each variable.</p>
+        <ul class="qc-points">
+          <li>The analysis runs in your browser. Your file is neither uploaded nor stored on any server.</li>
+          <li>Free of charge. We only require your email to download the report.</li>
+          <li>Supports CSV and Excel, comma or semicolon delimiters, and amounts with decimal points or commas.</li>
+        </ul>
+      </div>
+      <div class="qc-upload" id="qc-drop">
+        <p class="qc-upload-title">Choose your file</p>
+        <label class="button button-primary qc-file"><input type="file" id="qc-file" accept=".csv,.txt,.tsv,.xlsx,.xls,.xlsm,.ods" hidden>Select file</label>
+        <p class="qc-upload-hint">or drag it here. Up to 60 MB.</p>
+        <button type="button" class="qc-link" id="qc-sample">Explore an example using simulated data</button>
+        <div id="qc-sheet" class="qc-sheet" hidden></div>
+        <p id="qc-status" class="qc-status" role="status" aria-live="polite"></p>
+        <p class="qc-safe">Even if your file contains names, identity documents or email addresses, you can review it here: no one else sees it.</p>
+      </div>
+    </div></section>
+
+    <section class="section qc-results" id="qc-results" aria-labelledby="qc-res-titulo" hidden><div class="wrap">
+      <div class="qc-results-head"><h2 id="qc-res-titulo">Results</h2><div class="qc-actions"><button type="button" class="qc-btn-ghost" id="qc-download" disabled>Download report</button><button type="button" class="qc-btn-ghost" id="qc-copy" disabled>Copy summary</button></div></div>
+      <form id="qc-lead" class="qc-gate"><h3>Your report is ready</h3><p>Register your email to unlock downloading and copying. Your file and results stay on your device.</p><div class="qc-lead-fields"><label>Email address (required)<input type="email" name="email" required maxlength="254" autocomplete="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}" title="Enter a valid email address, for example name@company.com"></label><label>Name (optional)<input name="name" maxlength="100" autocomplete="name"></label><label>Company (optional)<input name="company" maxlength="150" autocomplete="organization"></label></div><label class="qc-lead-check"><input type="checkbox" name="privacy" required> I consent to the processing of these data to register my access to the report, in accordance with the <a href="/en/privacidad/" target="_blank" rel="noopener">privacy policy</a>.</label><label class="qc-lead-check"><input type="checkbox" name="marketing"> I authorize Quórum Risk to contact me about its services (optional).</label><div hidden aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label></div><button class="button button-primary" type="submit">Unlock free report</button><p id="qc-lead-status" role="status" aria-live="polite"></p></form>
+      <p id="qc-lead-ok" class="qc-lead-ok" role="status" hidden>Registration confirmed. You can now download the report or copy the summary.</p>
+      <div id="qc-report"></div>
+    </div></section>
+
+    <section class="section qc-cta" id="qc-cta" aria-labelledby="qc-cta-titulo" hidden><div class="wrap qc-cta-grid">
+      <div>
+        <h2 id="qc-cta-titulo">Shall we review your results together?</h2>
+        <p>In a free 30-minute meeting, we can identify what to address first and how to prepare your data for modeling. If working together makes sense, we will propose a tailored plan. You do not need to send us the file.</p>
+      </div>
+      <div class="actions"><a class="button button-primary" href="https://cal.com/quorumrisk">Book a review</a><a class="button button-outline" id="qc-mail" href="mailto:contacto@quorumrisk.co?subject=Data%20quality%20check%20review">Contact us</a></div>
+    </div></section>
+
+    <section class="section qc-how" aria-labelledby="qc-how-titulo"><div class="wrap">
+      <h2 id="qc-how-titulo">What we check</h2>
+      <div class="qc-how-grid">
+        <div><h3>Completeness</h3><p>Missing values by variable, complete rows and columns that provide no information.</p></div>
+        <div><h3>Data types</h3><p>Numbers, dates, categories, codes and text, including columns that mix types.</p></div>
+        <div><h3>Descriptive statistics</h3><p>Mean, median, quartiles, percentiles, standard deviation and skewness for each numerical variable.</p></div>
+        <div><h3>Outliers</h3><p>Interquartile range rule at 1.5 and 3 times the IQR, with the distribution.</p></div>
+        <div><h3>Duplicates and consistency</h3><p>Duplicate rows and codes, invalid dates, due dates before issue dates, negative amounts and inconsistent category spellings.</p></div>
+        <div><h3>Privacy</h3><p>Flags potential email addresses, phone numbers or identity documents so you can anonymize your file before sharing it with anyone.</p></div>
+      </div>
+      <div class="qc-faq">
+        <details><summary>Does my data leave my computer?</summary><p>No. Your file is read and analyzed in your browser. A file-reading library is downloaded to open Excel files; your data is not sent anywhere.</p></details>
+        <details><summary>What file should I use?</summary><p>Use a file with one header row and one row per record: an aged receivables report, an invoice list or any dataset you want to prepare for modeling. We analyze up to 300,000 rows per file.</p></details>
+        <details><summary>What happens after the check?</summary><p>If you want to go further, for example by cleaning and organizing your data, predicting delinquency or prioritizing collections, we can discuss your specific needs.</p></details>
+      </div>
+    </div></section>
+  </main>
+
+  <footer class="footer"><div class="wrap"><div><a class="logo" href="/en/" aria-label="Quórum Risk, back to home"><span class="logo-text">Quórum <span>Risk</span></span></a><p>Quórum Risk, Bogotá, Colombia. Serving Latin America remotely.</p><p>The example uses simulated data.</p></div><div class="footer-links"><a href="/en/privacidad/">Privacy policy</a><a href="mailto:contacto@quorumrisk.co">Contact</a></div></div></footer>
+
+<script>
+/* Quórum Risk. Chequeo de calidad de datos: núcleo de cálculo.
+   Todo corre en el navegador; nada sale del equipo de quien lo usa. */
+(function (root) {
+  'use strict';
+
+  var MISSING = /^(?:na|n\/a|n\.a\.|null|none|nan|nat|-|--|#n\/a|#n\/d|#value!|#valor!|sin dato|sin datos|s\/d|n\/d)$/i;
+  var AMOUNT_NAME = /(valor|monto|saldo|importe|total|precio|deuda|pago|abono|cuota|capital|amount|balance)/;
+  var ID_NAME = /(^|[^a-z])(id|cod|codigo|nit|rfc|curp|cedula|documento|factura|folio|numero|nro|num|cuenta|contrato|referencia|ref)([^a-z]|$)/;
+  var UNIQUE_KEY_NAME = /(factura|folio|documento|numero|nro|referencia|^id$|^id |^ref$)/;
+  var ISSUE_DATE_NAME = /(emision|expedicion|factura|registro|pago|corte|creacion|compra)/;
+  var DUE_DATE_NAME = /(venc|vto|due|limite)/;
+  var PERSON_NAME_COL = /(nombre|cliente|razon|contacto|deudor|titular|responsable|vendedor)/;
+  var ID_DOC_COL = /(cedula|^cc$|nit|rfc|curp|documento|dni|identificacion|pasaporte)/;
+  var PHONE_COL = /(tel|cel|movil|phone|whats)/;
+  var COMPANY_WORDS = /\b(s\.?a\.?s|s\.?a\.?|ltda|ltd|inc|cia|corp|grupo|sociedad|distribuidora|comercializadora|comercial|ferreteria|industrias|servicios|de c\.?v)\b/i;
+  var MONTHS = { ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12 };
+
+  function isMissing(v) {
+    if (v === null || v === undefined) return true;
+    var s = String(v).trim();
+    return s === '' || MISSING.test(s);
+  }
+
+  function normKey(s) {
+    return String(s).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+  }
+
+  /* ---------- lectura de texto ---------- */
+
+  function decodeBytes(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var text = new TextDecoder('utf-8').decode(bytes);
+    if (text.indexOf('�') !== -1) {
+      try { text = new TextDecoder('windows-1252').decode(bytes); } catch (e) { /* se queda en UTF-8 */ }
+    }
+    return text;
+  }
+
+  function countOutsideQuotes(line, ch) {
+    var n = 0, q = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line[i];
+      if (c === '"') q = !q;
+      else if (c === ch && !q) n++;
+    }
+    return n;
+  }
+
+  function detectDelimiter(text) {
+    var lines = text.split(/\r\n|\n|\r/).filter(function (l) { return l.trim() !== ''; }).slice(0, 40);
+    if (!lines.length) return ',';
+    var best = ',', bestScore = 0;
+    [',', ';', '\t', '|'].forEach(function (d) {
+      var freq = {};
+      lines.forEach(function (l) {
+        var c = countOutsideQuotes(l, d);
+        if (c > 0) freq[c] = (freq[c] || 0) + 1;
+      });
+      var mode = 0, modeN = 0;
+      Object.keys(freq).forEach(function (k) { if (freq[k] > modeN) { modeN = freq[k]; mode = +k; } });
+      var score = mode > 0 ? (modeN / lines.length) * Math.log(1 + mode) : 0;
+      if (score > bestScore) { bestScore = score; best = d; }
+    });
+    return best;
+  }
+
+  function parseCSV(text, delim) {
+    var rows = [], row = [], field = '', inQ = false, i = 0, n = text.length, start;
+    if (text.charCodeAt(0) === 0xFEFF) i = 1;
+    while (i < n) {
+      var c = text[i];
+      if (inQ) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+          inQ = false; i++; continue;
+        }
+        start = i;
+        while (i < n && text[i] !== '"') i++;
+        field += text.slice(start, i);
+        continue;
+      }
+      if (c === '"' && field === '') { inQ = true; i++; continue; }
+      if (c === delim) { row.push(field); field = ''; i++; continue; }
+      if (c === '\n' || c === '\r') {
+        row.push(field); field = '';
+        rows.push(row); row = [];
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        i++;
+        continue;
+      }
+      start = i;
+      while (i < n) {
+        var d = text[i];
+        if (d === delim || d === '\n' || d === '\r') break;
+        i++;
+      }
+      field += text.slice(start, i);
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  function toTable(rows, maxRows) {
+    var header = null, data = [], ragged = 0, emptyRows = 0, truncated = false, r;
+    var idx = 0;
+    while (idx < rows.length && rows[idx].every(isMissing)) idx++;
+    if (idx >= rows.length) return { header: [], data: [], ragged: 0, emptyRows: 0, truncated: false };
+    var seen = {};
+    header = rows[idx].map(function (h, j) {
+      h = String(h == null ? '' : h).trim();
+      return h || ('column_' + (j + 1));
+    }).map(function (h) {
+      var k = h.toLowerCase();
+      if (seen[k]) { seen[k]++; return h + '_' + seen[k]; }
+      seen[k] = 1;
+      return h;
+    });
+    var w = header.length;
+    for (var i = idx + 1; i < rows.length; i++) {
+      r = rows[i];
+      if (r.every(isMissing)) { emptyRows++; continue; }
+      if (maxRows && data.length >= maxRows) { truncated = true; break; }
+      if (r.length !== w) {
+        if (r.length > w && r.slice(w).every(isMissing)) r = r.slice(0, w);
+        else ragged++;
+      }
+      var out = new Array(w);
+      for (var j = 0; j < w; j++) out[j] = j < r.length && r[j] !== null && r[j] !== undefined ? String(r[j]) : '';
+      data.push(out);
+    }
+    return { header: header, data: data, ragged: ragged, emptyRows: emptyRows, truncated: truncated };
+  }
+
+  /* ---------- números ---------- */
+
+  function cleanNumStr(s) {
+    return String(s).trim().replace(/\s| |\$|€|£|COP|MXN|USD|EUR|PEN|CLP|ARS/gi, '');
+  }
+
+  function sepVote(s) {
+    var body = s.replace(/^[-+(]+|[)%\-]+$/g, '');
+    var lastDot = body.lastIndexOf('.'), lastComma = body.lastIndexOf(',');
+    if (lastDot > -1 && lastComma > -1) return lastDot > lastComma ? 'dot' : 'comma';
+    if (lastDot > -1) {
+      if (body.indexOf('.') !== lastDot) return 'comma-thousands';
+      return body.length - lastDot - 1 === 3 ? 'ambiguous-dot' : 'dot';
+    }
+    if (lastComma > -1) {
+      if (body.indexOf(',') !== lastComma) return 'dot-thousands';
+      return body.length - lastComma - 1 === 3 ? 'ambiguous-comma' : 'comma';
+    }
+    return null;
+  }
+
+  function decimalStyle(cleaned) {
+    var comma = 0, dot = 0, ambDot = 0, ambComma = 0;
+    for (var i = 0; i < cleaned.length; i++) {
+      var v = sepVote(cleaned[i]);
+      if (v === 'comma' || v === 'comma-thousands') comma++;
+      else if (v === 'dot' || v === 'dot-thousands') dot++;
+      else if (v === 'ambiguous-dot') ambDot++;
+      else if (v === 'ambiguous-comma') ambComma++;
+    }
+    if (comma || dot) return comma > dot ? 'comma' : 'dot';
+    if (ambDot > ambComma) return 'comma';
+    return 'dot';
+  }
+
+  function parseNum(raw, style) {
+    var s = cleanNumStr(raw), neg = false;
+    if (s === '') return NaN;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    if (s.charAt(s.length - 1) === '%') s = s.slice(0, -1);
+    if (/\d-$/.test(s)) { neg = !neg; s = s.slice(0, -1); }
+    if (!/^[-+]?(\d[\d.,]*|[.,]\d+)$/.test(s)) return NaN;
+    if (style === 'comma') s = s.replace(/\./g, '').replace(',', '.');
+    else s = s.replace(/,/g, '');
+    if ((s.match(/\./g) || []).length > 1) return NaN;
+    var v = Number(s);
+    if (!isFinite(v)) return NaN;
+    return neg ? -v : v;
+  }
+
+  /* ---------- fechas ---------- */
+
+  function validYMD(y, m, d) {
+    if (m < 1 || m > 12 || d < 1) return null;
+    var dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    if (d > dim) return null;
+    return Date.UTC(y, m - 1, d);
+  }
+
+  function fullYear(y) {
+    y = +y;
+    if (y < 100) y += y < 70 ? 2000 : 1900;
+    return y;
+  }
+
+  function dateOrder(values) {
+    var dmy = 0, mdy = 0;
+    for (var i = 0; i < values.length && i < 5000; i++) {
+      var m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})\b/.exec(values[i]);
+      if (!m) continue;
+      if (+m[1] > 12 && +m[2] <= 12) dmy++;
+      else if (+m[2] > 12 && +m[1] <= 12) mdy++;
+    }
+    return mdy > dmy ? 'mdy' : 'dmy';
+  }
+
+  function parseDate(s, order) {
+    s = String(s).trim();
+    var m = /^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:[ T]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/.exec(s);
+    if (m) return validYMD(+m[1], +m[2], +m[3]);
+    m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})(?:[ T]\d{1,2}:\d{2}(?::\d{2})?(?:\s?[ap]\.?\s?m\.?)?)?$/i.exec(s);
+    if (m) {
+      var a = +m[1], b = +m[2], y = fullYear(m[3]);
+      return order === 'mdy' ? validYMD(y, a, b) : validYMD(y, b, a);
+    }
+    m = /^(\d{1,2})[\/\-. ]([a-záéíóú]{3,10})\.?[\/\-. ](\d{2}|\d{4})$/i.exec(s);
+    if (m) {
+      var mon = MONTHS[normKey(m[2]).slice(0, 3)];
+      if (!mon) return null;
+      return validYMD(fullYear(m[3]), mon, +m[1]);
+    }
+    return null;
+  }
+
+  /* ---------- estadística ---------- */
+
+  function quantileSorted(a, p) {
+    var n = a.length;
+    if (!n) return NaN;
+    var h = (n - 1) * p, lo = Math.floor(h), hi = Math.ceil(h);
+    return a[lo] + (h - lo) * (a[hi] - a[lo]);
+  }
+
+  function numericStats(nums) {
+    var n = nums.length, sorted = Float64Array.from(nums).sort();
+    var sum = 0, i;
+    for (i = 0; i < n; i++) sum += sorted[i];
+    var mean = sum / n, m2 = 0, m3 = 0, zeros = 0, negatives = 0;
+    for (i = 0; i < n; i++) {
+      var dv = sorted[i] - mean;
+      m2 += dv * dv; m3 += dv * dv * dv;
+      if (sorted[i] === 0) zeros++;
+      if (sorted[i] < 0) negatives++;
+    }
+    var std = n > 1 ? Math.sqrt(m2 / (n - 1)) : 0;
+    var pm2 = m2 / n, pm3 = m3 / n;
+    var skew = n > 2 && pm2 > 0 ? (pm3 / Math.pow(pm2, 1.5)) * Math.sqrt(n * (n - 1)) / (n - 2) : 0;
+    var q1 = quantileSorted(sorted, 0.25), q3 = quantileSorted(sorted, 0.75), iqr = q3 - q1;
+    var outLow = 0, outHigh = 0, extreme = 0;
+    if (iqr > 0) {
+      var lo = q1 - 1.5 * iqr, hi = q3 + 1.5 * iqr, elo = q1 - 3 * iqr, ehi = q3 + 3 * iqr;
+      for (i = 0; i < n; i++) {
+        var x = sorted[i];
+        if (x < lo) outLow++;
+        else if (x > hi) outHigh++;
+        if (x < elo || x > ehi) extreme++;
+      }
+    }
+    var p1 = quantileSorted(sorted, 0.01), p99 = quantileSorted(sorted, 0.99);
+    return {
+      count: n, mean: mean, std: std, min: sorted[0], p1: p1, q1: q1,
+      median: quantileSorted(sorted, 0.5), q3: q3, p99: p99, max: sorted[n - 1],
+      skew: skew, zeros: zeros, negatives: negatives, iqr: iqr,
+      outliers: outLow + outHigh, outLow: outLow, outHigh: outHigh, extreme: extreme,
+      outlierRate: n ? (outLow + outHigh) / n : 0,
+      histogram: histogram(sorted, p1, p99, 12)
+    };
+  }
+
+  function histogram(sorted, lo, hi, bins) {
+    var counts = new Array(bins).fill(0);
+    if (!sorted.length) return { lo: lo, hi: hi, counts: counts };
+    if (!(hi > lo)) { counts[0] = sorted.length; return { lo: lo, hi: hi, counts: counts }; }
+    var w = (hi - lo) / bins;
+    for (var i = 0; i < sorted.length; i++) {
+      var k = Math.floor((sorted[i] - lo) / w);
+      if (k < 0) k = 0;
+      if (k >= bins) k = bins - 1;
+      counts[k]++;
+    }
+    return { lo: lo, hi: hi, counts: counts };
+  }
+
+  /* ---------- perfil por columna ---------- */
+
+  function profileColumn(name, values, nRows, today) {
+    var key = normKey(name).replace(/[_\-]+/g, ' ');
+    var col = {
+      name: name, key: key, rows: nRows, missing: 0, present: 0, completeness: 0,
+      distinct: 0, uniqueRate: 0, type: 'vacía', issues: [], notes: [], privacy: [],
+      parsed: null
+    };
+    var present = [], spaced = 0;
+    for (var i = 0; i < values.length; i++) {
+      var v = values[i];
+      if (isMissing(v)) { col.missing++; continue; }
+      var s = String(v);
+      if (s !== s.trim()) spaced++;
+      present.push(s.trim());
+    }
+    col.present = present.length;
+    col.completeness = nRows ? present.length / nRows : 0;
+    if (!present.length) { col.issues.push({ code: 'empty', text: 'The column is empty.' }); return col; }
+
+    var counts = new Map();
+    present.forEach(function (s) { counts.set(s, (counts.get(s) || 0) + 1); });
+    col.distinct = counts.size;
+    col.uniqueRate = counts.size / present.length;
+
+    var order = dateOrder(present);
+    var dateOk = 0, dateVals = [], sepLike = 0;
+    present.forEach(function (s) {
+      if (/[\/\-.]/.test(s) || /[a-z]{3}/i.test(s)) sepLike++;
+      var d = parseDate(s, order);
+      if (d !== null) { dateOk++; dateVals.push(d); }
+    });
+    var dateRate = dateOk / present.length;
+
+    var cleaned = present.map(cleanNumStr);
+    var style = decimalStyle(cleaned);
+    var nums = [], leadingZero = 0;
+    cleaned.forEach(function (s) {
+      var x = parseNum(s, style);
+      if (!isNaN(x)) nums.push(x);
+      if (/^0\d/.test(s)) leadingZero++;
+    });
+    var numRate = nums.length / present.length;
+    var lzRate = leadingZero / present.length;
+    var idName = ID_NAME.test(key) && !AMOUNT_NAME.test(key) && !/(fecha|dias|edad|plazo|tasa|porcentaje)/.test(key);
+    var type;
+
+    if (dateRate >= 0.8 && sepLike / present.length >= 0.8) {
+      type = 'fecha';
+    } else if (numRate >= 0.9 && lzRate <= 0.1) {
+      var allInt = nums.every(Number.isInteger);
+      if (counts.size <= 2 && nums.every(function (x) { return x === 0 || x === 1; })) type = 'binaria';
+      else if (idName && allInt && col.uniqueRate >= 0.9) type = 'identificador';
+      else type = 'numérica';
+    } else {
+      var lower = new Set(present.map(normKey));
+      var yesNo = ['si', 'no', 's', 'n', 'true', 'false', 'verdadero', 'falso', 'yes', 'y'];
+      if (lower.size <= 2 && Array.from(lower).every(function (x) { return yesNo.indexOf(x) !== -1; })) type = 'binaria';
+      else if ((idName && present.every(function (x) { return !/\s/.test(x) && x.length <= 40; })) || (lzRate > 0.1 && col.uniqueRate >= 0.9)) type = 'identificador';
+      else if (counts.size <= Math.max(20, 0.05 * present.length)) type = 'categórica';
+      else type = 'texto';
+    }
+    col.type = type;
+    col.decimalStyle = style;
+    col.dateOrder = order;
+
+    if (spaced) col.notes.push({ code: 'spaces', text: spaced + ' values with leading or trailing spaces.' });
+
+    if (type === 'fecha') {
+      var bad = present.length - dateOk;
+      dateVals.sort(function (a, b) { return a - b; });
+      var future = 0, old = 0, cutoff = Date.UTC(1990, 0, 1);
+      dateVals.forEach(function (d) { if (d > today) future++; if (d < cutoff) old++; });
+      col.dates = { min: dateVals[0], max: dateVals[dateVals.length - 1], invalid: bad, future: future, old: old, order: order };
+      if (bad > 0) col.issues.push({ code: 'bad-dates', text: bad + ' unreadable or invalid dates.' });
+      if (future > 0 && !DUE_DATE_NAME.test(key)) col.issues.push({ code: 'future', text: future + ' dates in the future.' });
+      if (old > 0) col.issues.push({ code: 'old', text: old + ' dates before 1990.' });
+      var parsedD = new Float64Array(nRows).fill(NaN);
+      for (var r = 0; r < nRows; r++) {
+        if (isMissing(values[r])) continue;
+        var dd = parseDate(String(values[r]).trim(), order);
+        if (dd !== null) parsedD[r] = dd;
+      }
+      col.parsed = parsedD;
+    } else if (type === 'numérica' || type === 'binaria' && nums.length === present.length) {
+      col.stats = numericStats(nums);
+      var nonNum = present.length - nums.length;
+      if (nonNum > 0) col.issues.push({ code: 'mixed', text: nonNum + ' non-numeric values.' });
+      if (AMOUNT_NAME.test(key) && col.stats.negatives > 0) col.issues.push({ code: 'negative', text: col.stats.negatives + ' negative amounts. Check whether these are credit notes or errors.' });
+      if (col.stats.count > 2 && col.stats.std === 0) col.issues.push({ code: 'constant', text: 'All values are identical.' });
+      var parsedN = new Float64Array(nRows).fill(NaN);
+      for (var q = 0; q < nRows; q++) {
+        if (isMissing(values[q])) continue;
+        var xv = parseNum(values[q], style);
+        if (!isNaN(xv)) parsedN[q] = xv;
+      }
+      col.parsed = parsedN;
+    } else {
+      if (numRate >= 0.5 && numRate < 0.9 && type !== 'identificador') {
+        col.issues.push({ code: 'mixed', text: Math.round(numRate * 100) + '% of values are numbers; the remainder are text.' });
+      }
+      if (dateRate >= 0.5 && dateRate < 0.8) {
+        col.issues.push({ code: 'bad-dates', text: Math.round((1 - dateRate) * 100) + '% of values cannot be parsed as dates.' });
+      }
+      var top = Array.from(counts.entries()).sort(function (a, b) { return b[1] - a[1]; });
+      col.top = top.slice(0, 5).map(function (e) { return { value: e[0], count: e[1], share: e[1] / present.length }; });
+      col.modeShare = top[0][1] / present.length;
+      col.singletons = top.filter(function (e) { return e[1] === 1; }).length;
+      if (counts.size === 1 && col.completeness >= 0.5) col.issues.push({ code: 'constant', text: 'All values are identical.' });
+      else if (col.modeShare >= 0.95) col.notes.push({ code: 'dominant', text: 'A single value accounts for ' + Math.round(col.modeShare * 100) + '% of the column.' });
+      if (type === 'categórica' || type === 'texto') {
+        var groups = new Map();
+        counts.forEach(function (c, raw) {
+          var k = normKey(raw);
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push(raw);
+        });
+        var coll = [];
+        groups.forEach(function (variants) { if (variants.length > 1) coll.push(variants); });
+        if (coll.length) {
+          col.collisions = coll.slice(0, 3);
+          col.issues.push({ code: 'variants', text: coll.length + (coll.length === 1 ? ' value written' : ' values written') + ' in multiple forms (case, accents or spaces).' });
+        }
+      }
+      if (type === 'identificador' && UNIQUE_KEY_NAME.test(key) && col.uniqueRate >= 0.9) {
+        var dupIds = present.length - counts.size;
+        if (dupIds > 0) col.issues.push({ code: 'dup-id', text: dupIds + ' duplicate codes.' });
+        col.dupIds = dupIds;
+      }
+    }
+
+    if (type !== 'fecha' && type !== 'numérica' && type !== 'binaria') {
+      var emails = 0, phones = 0, rfc = 0, people = 0;
+      present.forEach(function (s) {
+        if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(s)) emails++;
+        var digits = s.replace(/\D/g, '');
+        if (/^\+?[\d\s().\-]{7,20}$/.test(s) && digits.length >= 7 && digits.length <= 13) phones++;
+        if (/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/i.test(s) || /^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/i.test(s)) rfc++;
+        if (PERSON_NAME_COL.test(key) && !COMPANY_WORDS.test(s) &&
+            /^[A-ZÁÉÍÓÚÑ][A-Za-záéíóúñÁÉÍÓÚÑ]+(\s+[A-ZÁÉÍÓÚÑ][A-Za-záéíóúñÁÉÍÓÚÑ]+){1,3}$/.test(s)) people++;
+      });
+      var np = present.length;
+      if (emails / np > 0.1) col.privacy.push('email addresses');
+      if (phones / np > 0.3 && !AMOUNT_NAME.test(key)) col.privacy.push('phone numbers');
+      if (rfc / np > 0.1) col.privacy.push('RFC o CURP');
+      if (people / np > 0.3) col.privacy.push('possible personal names');
+    }
+    if (ID_DOC_COL.test(key)) col.privacy.push('identity documents');
+    if (PHONE_COL.test(key) && col.privacy.indexOf('phone numbers') === -1) col.privacy.push('phone numbers');
+    return col;
+  }
+
+  /* ---------- análisis del conjunto ---------- */
+
+  function analyze(table, opts) {
+    opts = opts || {};
+    var today = opts.today !== undefined ? opts.today : Date.now();
+    var header = table.header, data = table.data, nRows = data.length, nCols = header.length;
+    var cols = header.map(function (h, j) {
+      var vals = new Array(nRows);
+      for (var i = 0; i < nRows; i++) vals[i] = data[i][j];
+      return profileColumn(h, vals, nRows, today);
+    });
+
+    var seen = new Map(), dupRows = 0;
+    for (var i = 0; i < nRows; i++) {
+      var k = data[i].map(function (v) { return isMissing(v) ? '' : String(v).trim(); }).join('\u0001');
+      if (seen.has(k)) dupRows++; else seen.set(k, 1);
+    }
+
+    var completeRows = 0;
+    for (var r = 0; r < nRows; r++) {
+      var full = true;
+      for (var c = 0; c < nCols; c++) { if (isMissing(data[r][c])) { full = false; break; } }
+      if (full) completeRows++;
+    }
+
+    var issueCol = null, dueCol = null;
+    cols.forEach(function (col) {
+      if (col.type !== 'fecha') return;
+      if (!dueCol && DUE_DATE_NAME.test(col.key)) dueCol = col;
+      else if (!issueCol && ISSUE_DATE_NAME.test(col.key)) issueCol = col;
+    });
+    var dueBeforeIssue = 0;
+    if (issueCol && dueCol) {
+      for (var t = 0; t < nRows; t++) {
+        var a = issueCol.parsed[t], b = dueCol.parsed[t];
+        if (!isNaN(a) && !isNaN(b) && b < a) dueBeforeIssue++;
+      }
+      if (dueBeforeIssue) dueCol.issues.push({ code: 'order', text: dueBeforeIssue + ' rows have due dates before ' + issueCol.name + '.' });
+    }
+
+    var numCols = cols.filter(function (col) { return col.type === 'numérica'; }).slice(0, 25);
+    var correlated = [];
+    if (numCols.length > 1) {
+      var step = Math.max(1, Math.floor(nRows / 50000));
+      for (var x = 0; x < numCols.length; x++) {
+        for (var y = x + 1; y < numCols.length; y++) {
+          var A = numCols[x].parsed, B = numCols[y].parsed;
+          var n = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
+          for (var z = 0; z < nRows; z += step) {
+            var av = A[z], bv = B[z];
+            if (isNaN(av) || isNaN(bv)) continue;
+            n++; sa += av; sb += bv; saa += av * av; sbb += bv * bv; sab += av * bv;
+          }
+          if (n < 10) continue;
+          var cov = sab - sa * sb / n, va = saa - sa * sa / n, vb = sbb - sb * sb / n;
+          if (va <= 0 || vb <= 0) continue;
+          var rho = cov / Math.sqrt(va * vb);
+          if (Math.abs(rho) >= 0.95) correlated.push({ a: numCols[x].name, b: numCols[y].name, r: rho });
+        }
+      }
+    }
+
+    var idCols = cols.filter(function (col) { return col.type === 'identificador'; });
+    var maxIdDupRate = 0;
+    idCols.forEach(function (col) { if (col.present) maxIdDupRate = Math.max(maxIdDupRate, (col.dupIds || 0) / col.present); });
+
+    var cellsTotal = nRows * nCols, cellsMissing = 0;
+    cols.forEach(function (col) { cellsMissing += col.missing; });
+    var completeness = nCols ? cols.reduce(function (s, col) { return s + col.completeness; }, 0) / nCols : 0;
+    var uniqueness = nRows ? 1 - Math.max(dupRows / nRows, maxIdDupRate) : 1;
+    var consistencyCodes = ['mixed', 'bad-dates', 'future', 'old', 'order', 'negative', 'variants', 'empty', 'constant'];
+    var colsWithIssues = cols.filter(function (col) {
+      return col.issues.some(function (is) { return consistencyCodes.indexOf(is.code) !== -1; });
+    }).length;
+    var consistency = nCols ? 1 - colsWithIssues / nCols : 1;
+    var statCols = cols.filter(function (col) { return col.type === 'numérica' && col.stats; });
+    var outlierRate = statCols.length ? statCols.reduce(function (s, col) { return s + col.stats.outlierRate; }, 0) / statCols.length : 0;
+    var outlierScore = 1 - Math.min(1, outlierRate / 0.10);
+    var parts = [
+      { key: 'completitud', label: 'Completeness', weight: 40, value: completeness },
+      { key: 'unicidad', label: 'Uniqueness', weight: 20, value: uniqueness },
+      { key: 'consistencia', label: 'Consistency', weight: 25, value: consistency },
+      { key: 'atipicos', label: 'Outliers', weight: 15, value: outlierScore }
+    ];
+    var score = Math.round(parts.reduce(function (s, p) { return s + p.weight * p.value; }, 0));
+    var band = score >= 85 ? 'Good foundation for modeling' : score >= 70 ? 'Acceptable with adjustments' : score >= 50 ? 'Requires data cleaning' : 'Requires preparation before modeling';
+
+    var alerts = [];
+    function add(level, text) { alerts.push({ level: level, text: text }); }
+    if (table.ragged) add('alta', table.ragged + ' rows have a different number of fields than the header. Check delimiters and quotation marks.');
+    if (dupRows) add(dupRows / nRows > 0.01 ? 'alta' : 'media', dupRows + ' duplicate rows (' + pct(dupRows / nRows) + ').');
+    idCols.forEach(function (col) { if (col.dupIds) add('alta', col.name + ': ' + col.dupIds + ' duplicate codes.'); });
+    if (dueBeforeIssue) add('alta', dueBeforeIssue + ' rows have due dates before issue dates.');
+    var privacy = [];
+    cols.forEach(function (col) {
+      var miss = 1 - col.completeness;
+      if (col.present === 0) add('media', col.name + ': empty column.');
+      else if (miss > 0.5) add('alta', col.name + ': ' + pct(miss) + ' missing values.');
+      else if (miss > 0.2) add('media', col.name + ': ' + pct(miss) + ' missing values.');
+      col.issues.forEach(function (is) {
+        if (is.code === 'empty' || is.code === 'dup-id' || is.code === 'order') return;
+        var lvl = is.code === 'constant' ? 'baja' : 'media';
+        add(lvl, col.name + ': ' + is.text);
+      });
+      if (col.stats && col.type === 'numérica') {
+        if (col.stats.outlierRate > 0.05) add('media', col.name + ': ' + pct(col.stats.outlierRate) + ' outliers.');
+        else if (col.stats.outlierRate > 0.01) add('baja', col.name + ': ' + pct(col.stats.outlierRate) + ' outliers.');
+      }
+      if (col.privacy.length) privacy.push(col.name + ' (' + col.privacy.join(', ') + ')');
+    });
+    correlated.forEach(function (p) { add('baja', p.a + ' and ' + p.b + ' are almost perfectly correlated (r = ' + fmtNum(p.r, 2) + '). One may be redundant.'); });
+    if (privacy.length) add('alta', 'Potential personal data in: ' + privacy.join('; ') + '. Anonymize before sharing the file with anyone.');
+    var order = { alta: 0, media: 1, baja: 2 };
+    alerts.sort(function (a, b) { return order[a.level] - order[b.level]; });
+
+    var checklist = [
+      { ok: dupRows === 0 && maxIdDupRate === 0, text: 'No duplicate rows or codes' },
+      { ok: cols.every(function (col) { return col.completeness >= 0.8; }), text: 'No variable with more than 20% missing values' },
+      { ok: !cols.some(function (col) { return col.issues.some(function (is) { return is.code === 'mixed'; }); }), text: 'One data type per variable' },
+      { ok: !cols.some(function (col) { return col.issues.some(function (is) { return ['bad-dates', 'future', 'old', 'order'].indexOf(is.code) !== -1; }); }), text: 'Valid, consistent dates' },
+      { ok: !cols.some(function (col) { return col.issues.some(function (is) { return is.code === 'empty' || is.code === 'constant'; }); }), text: 'No empty or constant columns' },
+      { ok: !cols.some(function (col) { return col.issues.some(function (is) { return is.code === 'variants'; }); }), text: 'Consistent category spelling' },
+      { ok: privacy.length === 0, text: 'No apparent personal data' }
+    ];
+
+    var types = {};
+    cols.forEach(function (col) { types[col.type] = (types[col.type] || 0) + 1; });
+
+    var report = {
+      rows: nRows, cols: nCols, cellsTotal: cellsTotal, cellsMissing: cellsMissing,
+      cellFill: cellsTotal ? 1 - cellsMissing / cellsTotal : 0,
+      completeRows: completeRows, dupRows: dupRows, ragged: table.ragged || 0,
+      emptyRows: table.emptyRows || 0, truncated: !!table.truncated,
+      columns: cols, alerts: alerts, checklist: checklist, score: score, band: band, parts: parts,
+      correlated: correlated, types: types, privacy: privacy
+    };
+    report.summary = summaryText(report, opts.fileName);
+    cols.forEach(function (col) { delete col.parsed; });
+    return report;
+  }
+
+  /* ---------- formato ---------- */
+
+  function fmtNum(v, digits) {
+    if (v === null || v === undefined || !isFinite(v)) return '-';
+    if (digits === undefined) {
+      var a = Math.abs(v);
+      digits = a >= 1000 ? 0 : a >= 100 ? 1 : a >= 1 ? 2 : 4;
+    }
+    return new Intl.NumberFormat('en-US', { maximumFractionDigits: digits, minimumFractionDigits: 0, useGrouping: true }).format(v);
+  }
+
+  function pct(x, digits) {
+    if (!isFinite(x)) return '-';
+    return new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: digits === undefined ? 1 : digits }).format(x);
+  }
+
+  function fmtDate(ms) {
+    if (ms === null || ms === undefined || !isFinite(ms)) return '-';
+    var d = new Date(ms);
+    var dd = String(d.getUTCDate()).padStart(2, '0'), mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+    return d.getUTCFullYear() + '-' + mm + '-' + dd;
+  }
+
+  function summaryText(rep, fileName) {
+    var lines = [];
+    lines.push('Data quality check' + (fileName ? ' for ' + fileName : ''));
+    lines.push('Rows: ' + fmtNum(rep.rows, 0) + '. Columns: ' + rep.cols + '. Populated cells: ' + pct(rep.cellFill) + '.');
+    lines.push('Duplicate rows: ' + fmtNum(rep.dupRows, 0) + '. Complete rows: ' + pct(rep.rows ? rep.completeRows / rep.rows : 0) + '.');
+    lines.push('Data quality score: ' + rep.score + ' out of 100 (' + rep.band + ').');
+    rep.parts.forEach(function (p) { lines.push('  ' + p.label + ': ' + pct(p.value, 0) + ' (weight ' + p.weight + ').'); });
+    var top = rep.alerts.slice(0, 6);
+    if (top.length) {
+      lines.push('Key alerts:');
+      top.forEach(function (a) { lines.push('  - ' + a.text); });
+    } else {
+      lines.push('No significant alerts.');
+    }
+    return lines.join('\n');
+  }
+
+  var api = {
+    isMissing: isMissing, normKey: normKey, decodeBytes: decodeBytes, detectDelimiter: detectDelimiter,
+    parseCSV: parseCSV, toTable: toTable, cleanNumStr: cleanNumStr, decimalStyle: decimalStyle,
+    parseNum: parseNum, parseDate: parseDate, dateOrder: dateOrder, quantileSorted: quantileSorted,
+    numericStats: numericStats, profileColumn: profileColumn, analyze: analyze,
+    fmtNum: fmtNum, pct: pct, fmtDate: fmtDate, summaryText: summaryText
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.QRCore = api;
+})(this);
+</script>
+<script>
+(function () {
+  'use strict';
+  var C = window.QRCore;
+  var MAX_ROWS = 300000;
+  var MAX_BYTES = 60 * 1024 * 1024;
+  var XLSX_URLS = [
+    'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
+  ];
+  var state = { report: null, fileName: '', workbook: null, sheet: null };
+  // Servicio Apps Script de riskquorum@gmail.com (Quorum Risk - Registro chequeo).
+  var LEAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwxNlxrijjQm2xwBfHFHV3mlB1OKIHDzY5S8pVnJban--VjTRY8KPGX7yIeNeSZMy1p/exec';
+  var leadUnlocked = false;
+  async function registerLead(event) {
+    event.preventDefault();
+    var form = $('qc-lead'), status = $('qc-lead-status'), button = form.querySelector('button[type=submit]');
+    if (!form.reportValidity() || !state.report || leadUnlocked) return;
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(LEAD_ENDPOINT)) {
+      status.textContent = 'Registration is temporarily unavailable. Please try again later.'; return;
+    }
+    var f = new FormData(form);
+    var payload = {email:String(f.get('email')||'').trim(),name:String(f.get('name')||'').trim(),company:String(f.get('company')||'').trim(),privacy:f.get('privacy')==='on',marketing:f.get('marketing')==='on',website:String(f.get('website')||'')};
+    button.disabled = true; status.textContent = 'Registering your access...';
+    var controller = new AbortController(), timer = setTimeout(function(){controller.abort();},20000);
+    try {
+      var response = await fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),credentials:'omit',redirect:'follow',signal:controller.signal});
+      var result = await response.json();
+      if (!response.ok || result.ok !== true) throw Error('registration');
+      leadUnlocked = true;
+      $('qc-download').disabled = $('qc-copy').disabled = false;
+      form.reset(); form.hidden = true; $('qc-lead-ok').hidden = false; $('qc-download').focus();
+    } catch(e) {status.textContent = 'We could not confirm your registration. Please try again. Your file has not been uploaded.';}
+    finally {clearTimeout(timer);button.disabled=false;}
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function setStatus(msg, kind) {
+    var el = $('qc-status');
+    el.textContent = msg || '';
+    el.className = 'qc-status' + (kind ? ' is-' + kind : '');
+  }
+
+  function loadScript(urls, i) {
+    i = i || 0;
+    return new Promise(function (resolve, reject) {
+      if (window.XLSX) { resolve(window.XLSX); return; }
+      if (i >= urls.length) { reject(new Error('xlsx')); return; }
+      var s = document.createElement('script');
+      s.src = urls[i];
+      s.async = true;
+      s.onload = function () {
+        if (window.XLSX) resolve(window.XLSX);
+        else loadScript(urls, i + 1).then(resolve, reject);
+      };
+      s.onerror = function () { loadScript(urls, i + 1).then(resolve, reject); };
+      document.head.appendChild(s);
+    });
+  }
+
+  /* ---------- lectura ---------- */
+
+  function handleFile(file) {
+    if (!file) return;
+    if (file.size > MAX_BYTES) {
+      setStatus('The file exceeds 60 MB. Try a subset of your data.', 'error');
+      return;
+    }
+    state.fileName = file.name;
+    state.sheet = null;
+    var ext = (file.name.split('.').pop() || '').toLowerCase();
+    setStatus('Reading ' + file.name, 'busy');
+    var reader = new FileReader();
+    reader.onerror = function () { setStatus('We could not read the file.', 'error'); };
+    reader.onload = function () {
+      if (['xlsx', 'xls', 'xlsm', 'ods'].indexOf(ext) !== -1) {
+        setStatus('Loading the Excel reader', 'busy');
+        loadScript(XLSX_URLS).then(function (X) {
+          var wb = X.read(new Uint8Array(reader.result), { type: 'array', cellDates: true, dense: true });
+          state.workbook = wb;
+          renderSheetPicker(wb.SheetNames);
+          runSheet(wb.SheetNames[0]);
+        }).catch(function () {
+          setStatus('We could not load the Excel reader. Save your file as CSV and try again.', 'error');
+        });
+      } else {
+        state.workbook = null;
+        renderSheetPicker([]);
+        var text = C.decodeBytes(reader.result);
+        var delim = C.detectDelimiter(text);
+        runTable(C.toTable(C.parseCSV(text, delim), MAX_ROWS));
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function cellToString(v) {
+    if (v instanceof Date) {
+      if (isNaN(v.getTime())) return '';
+      return v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0');
+    }
+    if (v === null || v === undefined) return '';
+    return String(v);
+  }
+
+  function runSheet(name) {
+    var ws = state.workbook.Sheets[name];
+    var rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: false });
+    state.sheet = name;
+    runTable(C.toTable(rows.map(function (r) { return r.map(cellToString); }), MAX_ROWS));
+  }
+
+  function renderSheetPicker(names) {
+    var box = $('qc-sheet');
+    if (!names || names.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<label for="qc-sheet-select">Sheet</label><select id="qc-sheet-select">' +
+      names.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>';
+    $('qc-sheet-select').addEventListener('change', function (e) { runSheet(e.target.value); });
+  }
+
+  function runTable(table) {
+    if (!table.header.length || !table.data.length) {
+      setStatus('No data found. Check that the first row contains column names.', 'error');
+      return;
+    }
+    setStatus('Analyzing ' + C.fmtNum(table.data.length, 0) + ' rows', 'busy');
+    setTimeout(function () {
+      try {
+        var label = state.fileName + (state.sheet ? ' (sheet ' + state.sheet + ')' : '');
+        var rep = C.analyze(table, { fileName: label });
+        state.report = rep;
+        render(rep);
+        var msg = 'Complete. We analyzed ' + C.fmtNum(rep.rows, 0) + ' rows and ' + rep.cols + ' columns in your browser.';
+        if (rep.truncated) msg += ' Your file contains more rows; we analyzed the first ' + C.fmtNum(MAX_ROWS, 0) + '.';
+        setStatus(msg, 'ok');
+      } catch (err) {
+        if (window.console) console.error(err);
+        setStatus('Something went wrong while analyzing the file. If it contains merged headers or multiple tables on one sheet, save it as CSV and try again.', 'error');
+      }
+    }, 30);
+  }
+
+  /* ---------- presentación ---------- */
+
+  function bar(value) {
+    var cls = value >= 0.95 ? 'good' : value >= 0.8 ? 'warn' : 'bad';
+    return '<span class="qc-bar qc-' + cls + '"><span style="width:' + Math.max(0, Math.min(100, value * 100)).toFixed(1) + '%"></span></span>';
+  }
+
+  function histSvg(h) {
+    var max = Math.max.apply(null, h.counts) || 1, w = 240, ht = 64, bw = w / h.counts.length;
+    var bars = h.counts.map(function (c, i) {
+      var bh = c ? Math.max(2, Math.round(c / max * (ht - 4))) : 0;
+      return '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (ht - bh) + '" width="' + (bw - 2).toFixed(1) + '" height="' + bh + '" rx="1.5"></rect>';
+    }).join('');
+    return '<figure class="qc-hist-wrap"><svg class="qc-hist" viewBox="0 0 ' + w + ' ' + ht + '" role="img" aria-label="Distribution between the 1st and 99th percentiles">' + bars +
+      '</svg><figcaption class="qc-hist-axis"><span>' + C.fmtNum(h.lo) + '</span><span>1st to 99th percentile</span><span>' + C.fmtNum(h.hi) + '</span></figcaption></figure>';
+  }
+
+  function kv(rows) {
+    return '<table class="qc-kv"><tbody>' + rows.map(function (r) {
+      return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+    }).join('') + '</tbody></table>';
+  }
+
+  function teaser(col) {
+    if (col.type === 'vacía') return 'No data';
+    if (col.stats && col.type === 'numérica') return 'Mean ' + C.fmtNum(col.stats.mean) + ', median ' + C.fmtNum(col.stats.median) + ', outliers ' + C.pct(col.stats.outlierRate);
+    if (col.dates) return 'From ' + C.fmtDate(col.dates.min) + ' to ' + C.fmtDate(col.dates.max);
+    if (col.type === 'identificador') return C.fmtNum(col.distinct, 0) + ' distinct codes in ' + C.fmtNum(col.present, 0) + ' rows' + (col.dupIds ? '; ' + C.fmtNum(col.dupIds, 0) + ' duplicates' : '');
+    if (col.distinct === 1 && col.top && col.top.length) return 'Single value: \u201c' + col.top[0].value + '\u201d';
+    if (col.top && col.top.length) return C.fmtNum(col.distinct, 0) + ' distinct values; most frequent: \u201c' + col.top[0].value + '\u201d (' + C.pct(col.top[0].share) + ')';
+    return C.fmtNum(col.distinct, 0) + (col.distinct === 1 ? ' distinct value' : ' distinct values');
+  }
+
+  function detail(col) {
+    var html = '', base = [['Populated values', C.fmtNum(col.present, 0)], ['Missing values', C.fmtNum(col.missing, 0) + ' (' + C.pct(col.rows ? col.missing / col.rows : 0) + ')'], ['Distinct values', C.fmtNum(col.distinct, 0)]];
+    if (col.stats && col.type === 'numérica') {
+      var s = col.stats;
+      html += '<div class="qc-detail-grid">' + kv(base.concat([
+        ['Mean', C.fmtNum(s.mean)], ['Standard deviation', C.fmtNum(s.std)], ['Minimum', C.fmtNum(s.min)],
+        ['1st percentile', C.fmtNum(s.p1)], ['First quartile', C.fmtNum(s.q1)], ['Median', C.fmtNum(s.median)],
+        ['Third quartile', C.fmtNum(s.q3)], ['99th percentile', C.fmtNum(s.p99)], ['Maximum', C.fmtNum(s.max)],
+        ['Skewness', C.fmtNum(s.skew, 2)], ['Zeros', C.fmtNum(s.zeros, 0)], ['Negative values', C.fmtNum(s.negatives, 0)],
+        ['Outliers (1.5 IQR)', C.fmtNum(s.outliers, 0) + ' (' + C.pct(s.outlierRate) + '): ' + C.fmtNum(s.outLow, 0) + ' low and ' + C.fmtNum(s.outHigh, 0) + ' high'],
+        ['Extreme outliers (3 IQR)', C.fmtNum(s.extreme, 0)]
+      ])) + histSvg(s.histogram) + '</div>';
+    } else if (col.dates) {
+      var d = col.dates;
+      html += kv(base.concat([
+        ['Earliest date', C.fmtDate(d.min)], ['Latest date', C.fmtDate(d.max)],
+        ['Range', C.fmtNum(Math.round((d.max - d.min) / 864e5), 0) + ' days'],
+        ['Detected format', d.order === 'mdy' ? 'month/day/year' : 'day/month/year'],
+        ['Unreadable dates', C.fmtNum(d.invalid, 0)], ['Future dates', C.fmtNum(d.future, 0)]
+      ]));
+    } else {
+      html += kv(base);
+      if (col.top && col.top.length) {
+        html += '<table class="qc-top"><thead><tr><th scope="col">Most frequent value</th><th scope="col">Rows</th><th scope="col">%</th></tr></thead><tbody>' +
+          col.top.map(function (t) { return '<tr><td>' + esc(t.value) + '</td><td>' + C.fmtNum(t.count, 0) + '</td><td>' + C.pct(t.share) + '</td></tr>'; }).join('') + '</tbody></table>';
+      }
+      if (col.collisions) {
+        html += '<p class="qc-note">Multiple spellings: ' + col.collisions.map(function (g) {
+          return g.slice(0, 4).map(function (v) { return '\u201c' + esc(v) + '\u201d'; }).join(', ');
+        }).join('; ') + '.</p>';
+      }
+    }
+    var notes = col.issues.concat(col.notes);
+    if (notes.length) html += '<ul class="qc-issues">' + notes.map(function (n) { return '<li>' + esc(n.text) + '</li>'; }).join('') + '</ul>';
+    if (col.privacy.length) html += '<p class="qc-note qc-privacy">Potential personal data: ' + esc(col.privacy.join(', ')) + '.</p>';
+    return html;
+  }
+
+  function render(rep) {
+    var out = '';
+    out += '<div class="qc-metrics">' +
+      metric('Rows', C.fmtNum(rep.rows, 0)) + metric('Columns', C.fmtNum(rep.cols, 0)) +
+      metric('Populated cells', C.pct(rep.cellFill)) + metric('Complete rows', C.pct(rep.rows ? rep.completeRows / rep.rows : 0)) +
+      metric('Duplicate rows', C.fmtNum(rep.dupRows, 0)) + '</div>';
+
+    out += '<div class="qc-score-card"><div class="qc-score"><span class="qc-score-num">' + rep.score + '</span><span class="qc-score-of">out of 100</span><span class="qc-score-band">' + esc(rep.band) + '</span></div><div class="qc-parts">' +
+      rep.parts.map(function (p) {
+        return '<div class="qc-part"><div class="qc-part-head"><span>' + esc(p.label) + '</span><span>' + C.pct(p.value, 0) + ' · weight ' + p.weight + '</span></div>' + bar(p.value) + '</div>';
+      }).join('') + '<p class="qc-micro">The score combines completeness, uniqueness of rows and codes, consistency of types, dates and categories, and the proportion of outliers.</p></div></div>';
+
+    out += '<h3 class="qc-h3">Alerts</h3>';
+    out += rep.alerts.length ? '<ul class="qc-alerts">' + rep.alerts.map(function (a) {
+      return '<li class="qc-alert qc-' + a.level + '"><span class="qc-level">' + (a.level === 'alta' ? 'High' : a.level === 'media' ? 'Medium' : 'Low') + '</span><span>' + esc(a.text) + '</span></li>';
+    }).join('') + '</ul>' : '<p class="qc-note">No significant alerts found.</p>';
+
+    out += '<h3 class="qc-h3">Variables</h3><div class="qc-vars">' + rep.columns.map(function (col) {
+      return '<details class="qc-var"><summary><span class="qc-var-name">' + esc(col.name) + '</span><span class="qc-type">' + esc(({ 'vacía':'Empty', 'fecha':'Date', 'numérica':'Numeric', 'binaria':'Binary', 'identificador':'Identifier', 'categórica':'Categorical', 'texto':'Text' })[col.type] || col.type) + '</span>' +
+        '<span class="qc-var-fill">' + bar(col.completeness) + '<span>' + C.pct(col.completeness) + '</span></span>' +
+        '<span class="qc-var-teaser">' + esc(teaser(col)) + '</span>' +
+        (col.issues.length ? '<span class="qc-var-flag">' + col.issues.length + (col.issues.length === 1 ? ' alert' : ' alerts') + '</span>' : '') +
+        '</summary><div class="qc-var-body">' + detail(col) + '</div></details>';
+    }).join('') + '</div>';
+
+    out += '<h3 class="qc-h3">Ready for modeling?</h3><ul class="qc-check">' + rep.checklist.map(function (c) {
+      return '<li class="' + (c.ok ? 'is-ok' : 'is-no') + '"><span class="qc-tag">' + (c.ok ? 'Pass' : 'Review') + '</span>' + esc(c.text) + '</li>';
+    }).join('') + '</ul>';
+
+    $('qc-report').innerHTML = out;
+    $('qc-results').hidden = false;
+    $('qc-cta').hidden = false;
+    var body = 'Hello Quórum Risk team,\n\nWe ran the data quality check and would like to review it with you.\n\n' + rep.summary + '\n\nCompany:\nCountry:\n';
+    $('qc-mail').href = 'mailto:contacto@quorumrisk.co?subject=' + encodeURIComponent('Data quality check review') + '&body=' + encodeURIComponent(body);
+    $('qc-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function metric(label, value) {
+    return '<div class="qc-metric"><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong></div>';
+  }
+
+  /* ---------- acciones ---------- */
+
+  function copySummary() {
+    if (!state.report || !leadUnlocked) return;
+    var text = state.report.summary;
+    function done() { setStatus('Summary copied.', 'ok'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { setStatus('We could not copy the summary. Select the report text manually.', 'error'); }
+      ta.remove();
+    }
+  }
+
+  function downloadReport() {
+    if (!state.report || !leadUnlocked) return;
+    var css = $('qc-css').textContent;
+    var body = $('qc-report').innerHTML.replace(/<details class="qc-var">/g, '<details class="qc-var" open>');
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>Data quality report</title><style>body{margin:0;background:#f4f5f0;color:#151d29;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}' +
+      '.qc-print{max-width:980px;margin:0 auto;padding:32px 20px 48px}.qc-print h1{font-size:28px;margin:4px 0 6px}.qc-kicker{color:#535b68;font-size:13px;margin:0}.qc-foot{color:#535b68;font-size:12px;margin-top:28px}' +
+      css + '</style></head><body><main class="qc-print"><p class="qc-kicker">Quórum Risk · Data quality check</p><h1>Data quality report</h1><p class="qc-kicker">' +
+      esc(state.fileName) + (state.sheet ? ' (sheet ' + esc(state.sheet) + ')' : '') + ' · ' + esc(new Date().toLocaleDateString('en-US')) + '</p>' + body +
+      '<p class="qc-foot">Report generated in your browser with the free data quality check at quorumrisk.co. No data left your device.</p></main></body></html>';
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'data-quality-report.html';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  /* ---------- datos de ejemplo (simulados) ---------- */
+
+  function sampleTable() {
+    var seed = 20261130;
+    function rnd() {
+      seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+    function fmt(ms) { var d = new Date(ms); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear(); }
+    function money(v) { var s = String(Math.round(Math.abs(v))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return (v < 0 ? '-' : '') + s; }
+    var header = ['Factura', 'Código cliente', 'Ciudad', 'Fecha emisión', 'Fecha vencimiento', 'Valor factura', 'Saldo', 'Días de mora', 'Vendedor', 'Correo de contacto', 'Observaciones', 'Moneda'];
+    var cities = ['Bogotá', 'Medellín', 'Cali', 'Barranquilla', 'Bucaramanga', 'Pereira'];
+    var variants = { 'Bogotá': ['BOGOTA', 'bogota ', 'Bogota'], 'Medellín': ['MEDELLIN', 'Medellin'] };
+    var cut = Date.UTC(2026, 10, 30), base = Date.UTC(2025, 0, 2), data = [];
+    for (var i = 0; i < 1200; i++) {
+      var city = pick(cities);
+      if (variants[city] && rnd() < 0.08) city = pick(variants[city]);
+      var issue = base + Math.floor(rnd() * 600) * 864e5;
+      var due = issue + pick([30, 45, 60, 90]) * 864e5;
+      if (rnd() < 0.012) due = issue - 15 * 864e5;
+      var u1 = rnd() || 1e-9, u2 = rnd();
+      var amount = Math.exp(14.2 + 0.9 * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2));
+      if (rnd() < 0.006) amount *= 40;
+      if (rnd() < 0.005) amount *= -1;
+      var balance = rnd() < 0.45 ? 0 : amount * rnd();
+      var dpd = balance > 0 ? Math.max(0, Math.round((cut - due) / 864e5)) : 0;
+      data.push([
+        'FV-' + (20000 + i),
+        'CLI-' + String(1 + Math.floor(rnd() * 260)).padStart(4, '0'),
+        city,
+        rnd() < 0.006 ? '31/02/2026' : fmt(issue),
+        fmt(due),
+        money(amount),
+        rnd() < 0.05 ? '' : money(balance),
+        rnd() < 0.03 ? 'NA' : String(dpd),
+        rnd() < 0.12 ? '' : 'V0' + (1 + Math.floor(rnd() * 8)),
+        rnd() < 0.7 ? '' : 'cartera' + Math.floor(rnd() * 40) + '@cliente' + Math.floor(rnd() * 40) + '.ejemplo.com',
+        rnd() < 0.85 ? '' : pick(['Acuerdo de pago', 'Cliente en revisión', 'Pago parcial']),
+        'COP'
+      ]);
+    }
+    for (var k = 0; k < 18; k++) data.push(data[Math.floor(rnd() * 1200)].slice());
+    return { header: header, data: data, ragged: 0, emptyRows: 0, truncated: false };
+  }
+
+  function runSample() {
+    state.fileName = 'example data (simulated)';
+    state.sheet = null;
+    state.workbook = null;
+    renderSheetPicker([]);
+    runTable(sampleTable());
+  }
+
+  /* ---------- eventos ---------- */
+
+  function init() {
+    var input = $('qc-file'), drop = $('qc-drop');
+    input.addEventListener('change', function () { handleFile(input.files[0]); input.value = ''; });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); });
+    });
+    drop.addEventListener('drop', function (e) {
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleFile(f);
+    });
+    $('qc-sample').addEventListener('click', runSample);
+    $('qc-lead').addEventListener('submit', registerLead);
+    $('qc-copy').addEventListener('click', copySummary);
+    $('qc-download').addEventListener('click', downloadReport);
+    if (/[?&]ejemplo=1\b/.test(window.location.search)) runSample();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
