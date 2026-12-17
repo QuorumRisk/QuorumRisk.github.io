@@ -324,3 +324,13 @@
   .team-lead { margin-bottom: 16px; }
   .footer .wrap { align-items: flex-start; gap: 8px; }
 }
+
+/* Keep demo labels inside their own cells at narrow widths and zoom. */
+.priority-table th, .priority-table td { overflow-wrap: anywhere; }
+.priority-table th:nth-child(1) { width: 32%; }
+.priority-table th:nth-child(2) { width: 32%; }
+.priority-table th:nth-child(3) { width: 36%; }
+@media (max-width: 580px) {
+  .priority-table tbody tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sample-title-row { flex-wrap: wrap; }
+}
