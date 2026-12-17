@@ -324,3 +324,45 @@
   .team-lead { margin-bottom: 16px; }
   .footer .wrap { align-items: flex-start; gap: 8px; }
 }
+
+
+/* Financial editorial direction: scoped to the homepage, no content changes. */
+.hero { background: var(--pearl); border-bottom: 1px solid var(--line); }
+.hero::after, .sample::before, #soluciones::before, .trust-lead::after, .contact::before { display: none; }
+.hero h1 em { color: var(--ink); }
+.hero h1 { letter-spacing: -.045em; }
+.sample, .team-expertise, .trust-lead, .contact-panel {
+  background: var(--navy-deep); border: 1px solid var(--navy); border-radius: 3px; box-shadow: none;
+}
+.sample-title-row { border-bottom: 2px solid var(--accent); padding-bottom: 12px; margin-bottom: 16px; }
+.sample-tag { border: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--on-dark-muted); }
+.priority-table th:nth-child(1) { width: 36%; }
+.priority-table th:nth-child(2) { width: 28%; }
+.priority-table th:nth-child(3) { width: 36%; }
+.priority-table td:first-child { font-weight: 600; overflow-wrap: anywhere; }
+.priority-table td:nth-child(2) { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.priority-table tbody tr:first-child { background: rgba(255,184,0,.07); }
+.bar-track { height: 5px; border-radius: 0; box-shadow: none; }
+.bar-track span { border-radius: 0; background: var(--accent); }
+#chequeo .card, .service-audience, .card, .faq-group {
+  background: var(--pearl); border: 1px solid var(--line); border-radius: 2px; box-shadow: none;
+}
+#chequeo .card { border-left: 3px solid var(--accent); }
+#soluciones, #casos, .trust, .how { background: var(--paper); }
+#soluciones, #casos, .how, .team-section, .trust { border-top: 1px solid var(--line); }
+.service-cards .card { border-top: 2px solid var(--ink); }
+.service-group > h3 { color: var(--ink); }
+.pain-list li::before, .step::before { border-radius: 0; background: var(--accent); box-shadow: none; }
+.contact { background: var(--navy-deep); }
+.contact-panel { border-color: rgba(255,255,255,.25); }
+.hero .button, #chequeo .button, .contact .button { border-radius: 3px; box-shadow: none; }
+.hero .button-primary, #chequeo .button-primary, .contact .button-primary { background: var(--accent); }
+@media (hover: hover) {
+  .service-cards .card:hover, .faq-group:hover { box-shadow: none; border-color: var(--accent-text); }
+}
+@media (max-width: 580px) {
+  .priority-table tbody tr { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .priority-table td:last-child { overflow-wrap: anywhere; }
+  .sample-title-row { flex-wrap: wrap; }
+}
+html[lang="en"] .priority-table td:nth-child(2)::before { content: "Probability of payment  "; }
