@@ -1,0 +1,11 @@
+# GitHub Pages (Jekyll): publish only the website.
+# Internal documentation, design evidence, tests and the Apps Script source stay
+# in the repository but are not served on quorumrisk.co.
+include:
+  - .well-known
+exclude:
+  - CLAUDE.md
+  - DESIGN.md
+  - README.md
+  - docs
+  - integracion-google
