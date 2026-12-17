@@ -20,7 +20,7 @@ html[lang="en"] .priority-table td:nth-child(2)::before{content:none}
   .header-content:has(.language-switch) .language-switch a[aria-current="page"]{display:none}
   .header-content:has(.language-switch) .language-switch{padding:2px}
   .header-content:has(.language-switch) .language-switch a{min-width:29px}
-  .header-content:has(.language-switch) .header-cta{max-width:92px;padding-inline:7px}
+  .header-content:has(.language-switch) .header-cta{max-width:96px;padding-inline:8px;white-space:normal;text-align:center;line-height:1.15;font-size:12px}
 }
 @media(max-width:360px){
   .header-content:has(.language-switch) .mobile-nav summary{padding-inline:7px}
