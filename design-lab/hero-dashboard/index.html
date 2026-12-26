@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Laboratorio de la primera vista | Quórum Risk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/system.css">
+<style>
+  main { padding: 56px 0 96px; }
+  .intro { max-width: 70ch; margin: 12px 0 40px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .opt { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #fff; border-radius: var(--r-card); background: var(--fill-glass); box-shadow: var(--shadow-soft); text-decoration: none; transition: box-shadow var(--t) var(--ease); }
+  .opt img { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 900; object-fit: cover; border-bottom: 1px solid var(--line); }
+  .opt div { padding: 18px 20px 22px; }
+  .opt h2 { font-size: 19px; letter-spacing: -.015em; }
+  .opt p { margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+  .opt.is-pick { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (hover: hover) { .opt:hover { box-shadow: var(--shadow-raised); } }
+  h2.section { margin: 64px 0 18px; font-size: 26px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  thead th { font-size: 13px; color: var(--muted); }
+  tbody th { font-weight: 600; }
+  tr.avg { font-weight: 800; }
+  .note { margin-top: 14px; font-size: 14px; color: var(--muted); max-width: 80ch; }
+  .scroll { overflow-x: auto; }
+  @media (max-width: 920px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 580px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Laboratorio de la primera vista</h1>
+  <p class="intro">Cinco alternativas al módulo de prioridades y la versión publicada como control. Solo cambia el módulo de la derecha; el resto de la portada es idéntico. Mismos tres campos y mismos cuatro registros. Las puntuaciones son estimaciones de criterio, no resultados medidos.</p>
+  <div class="grid">
+    <a class="opt" href="control/"><img src="capturas/control-1440.webp" alt="" loading="lazy"><div><h2>Control publicado</h2><p>Tabla navy con barras ámbar. Referencia mínima de calidad.</p></div></a>
+    <a class="opt" href="a-instrumento/"><img src="capturas/a-instrumento-1440.webp" alt="" loading="lazy"><div><h2>A. Instrumento</h2><p>Vidrio mecanizado con luz que sigue al cursor y escalas graduadas con aguja.</p></div></a>
+    <a class="opt" href="b-escala/"><img src="capturas/b-escala-1440.webp" alt="" loading="lazy"><div><h2>B. Escala</h2><p>Cada cliente a la altura de su probabilidad en una escala vertical.</p></div></a>
+    <a class="opt is-pick" href="c-motor/"><img src="capturas/c-motor-1440.webp" alt="" loading="lazy"><div><h2>C. Motor (recomendada)</h2><p>La tabla se calcula y se ordena sola una vez al cargar: de cartera sin orden a decisión.</p></div></a>
+    <a class="opt" href="d-agenda/"><img src="capturas/d-agenda-1440.webp" alt="" loading="lazy"><div><h2>D. Agenda</h2><p>Primero qué hacer. Porcelana, iconos de acción y tira de diez puntos.</p></div></a>
+    <a class="opt" href="e-capas/"><img src="capturas/e-capas-1440.webp" alt="" loading="lazy"><div><h2>E. Capas</h2><p>Capas de vidrio que se abren una a una, con anillo de probabilidad.</p></div></a>
+  </div>
+
+  <h2 class="section">Evaluación estimada (0 a 10)</h2>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Criterio</th><th scope="col">Control</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th><th scope="col">E</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Impacto visual</th><td>7</td><td>8</td><td>8</td><td>8</td><td>7</td><td>9</td></tr>
+      <tr><th scope="row">Capacidad de cautivar</th><td>5</td><td>7</td><td>8</td><td>9</td><td>6</td><td>8</td></tr>
+      <tr><th scope="row">Claridad inmediata</th><td>9</td><td>9</td><td>7</td><td>8</td><td>10</td><td>6</td></tr>
+      <tr><th scope="row">Diferenciación</th><td>5</td><td>7</td><td>9</td><td>8</td><td>7</td><td>9</td></tr>
+      <tr><th scope="row">Autoridad corporativa</th><td>8</td><td>9</td><td>8</td><td>8</td><td>7</td><td>8</td></tr>
+      <tr><th scope="row">Confianza</th><td>8</td><td>9</td><td>8</td><td>8</td><td>8</td><td>7</td></tr>
+      <tr><th scope="row">Experiencia de usuario</th><td>8</td><td>8</td><td>7</td><td>8</td><td>9</td><td>7</td></tr>
+      <tr><th scope="row">Coherencia con la marca</th><td>9</td><td>9</td><td>8</td><td>9</td><td>7</td><td>8</td></tr>
+      <tr><th scope="row">Potencial de conversión comercial</th><td>7</td><td>8</td><td>7</td><td>8</td><td>8</td><td>7</td></tr>
+      <tr class="avg"><th scope="row">Promedio</th><td>7,3</td><td>8,2</td><td>7,8</td><td>8,2</td><td>7,7</td><td>7,7</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Resultados medidos: ninguno. La portada no tiene analítica y no hay pruebas A/B. La recomendación y su justificación están en el README de esta carpeta.</p>
+</main>
+</body>
+</html>

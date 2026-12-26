@@ -1,0 +1,102 @@
+/* Opción E. Capas.
+   Cada cliente es una pieza física de vidrio azul marino. El primero de la lista
+   está abierto y muestra su probabilidad en un anillo; los demás quedan detrás,
+   con su código, cifra y acción visibles en el canto. Al elegir otro, las capas
+   se reacomodan. El conjunto se inclina levemente con el cursor. */
+
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+.ve { position: relative; --rx: 0deg; --ry: 0deg; --sx: 0; --sy: 0; }
+.ve-kicker { display: block; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ve-title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; }
+.ve-title { font-size: 30px; }
+.ve-tag { flex: none; padding: 4px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--text-soft); border-radius: var(--r-pill); border: 1px solid rgba(16, 43, 66, .16); background: rgba(255, 255, 255, .62); box-shadow: inset 0 1px 0 #fff; }
+
+.ve-stack {
+  display: grid; gap: 9px; margin: 16px 0 0; padding: 0; list-style: none;
+  transform: perspective(1300px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 700ms var(--ease);
+}
+.ve.is-tilting .ve-stack { transition: transform 120ms linear; }
+
+.ve-card {
+  --d: 0; position: relative; overflow: hidden; color: #fff; color-scheme: dark;
+  border: 1px solid transparent; border-radius: 20px;
+  background: var(--fill-navy) padding-box, var(--rim-navy) border-box;
+  box-shadow: calc(var(--sx) * -1px) calc(4px + var(--sy) * -1px) 8px rgba(8, 26, 42, .18), calc(var(--sx) * -2px) calc(22px + var(--sy) * -2px) 40px -22px rgba(8, 26, 42, .6);
+  transform: scale(calc(1 - var(--d) * .018));
+  filter: brightness(calc(1 - var(--d) * .07));
+  transition: transform 520ms var(--ease), filter 520ms var(--ease), box-shadow 300ms var(--ease);
+}
+.ve-card.is-open { box-shadow: calc(var(--sx) * -1px) calc(4px + var(--sy) * -1px) 8px rgba(8, 26, 42, .2), calc(var(--sx) * -3px) calc(36px + var(--sy) * -3px) 70px -26px rgba(8, 26, 42, .66); }
+.ve-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 520ms var(--ease);
+  background: radial-gradient(60% 50% at 12% 0%, rgba(255, 241, 196, .14), transparent 70%), radial-gradient(60% 60% at 100% 100%, rgba(255, 184, 0, .12), transparent 72%); }
+.ve-card.is-open::before { opacity: 1; }
+.ve-card > * { position: relative; }
+
+.ve-h { margin: 0; font: inherit; color: inherit; }
+.ve-tab {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 16px; width: 100%; min-height: 58px; padding: 12px 20px;
+  border: 0; border-radius: 19px; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit;
+}
+.ve-tab:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: -4px; }
+.ve-code { font-size: 14px; font-weight: 700; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.ve-k { display: none; margin-bottom: 2px; font-size: 12.5px; font-weight: 600; letter-spacing: 0; color: var(--on-dark-muted); }
+.is-open .ve-k { display: block; }
+.ve-mini { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ve-mini svg { width: 20px; height: 20px; }
+.ve-act-mini { justify-self: end; text-align: right; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--on-dark-accent); }
+.ve-mini, .ve-act-mini { transition: opacity 260ms var(--ease), transform 260ms var(--ease); }
+.is-open .ve-mini, .is-open .ve-act-mini { opacity: 0; transform: translateY(-4px); }
+.is-open .ve-tab { cursor: default; }
+
+/* anillos */
+.ve-card svg circle { fill: none; transform: rotate(-90deg); transform-origin: center; }
+.ve-trk { stroke: rgba(164, 196, 226, .2); }
+.ve-arc { stroke: color-mix(in oklab, #ffc433 calc(var(--v) * 1%), #8fb0d0); stroke-linecap: round; }
+.ve-mini .ve-trk, .ve-mini .ve-arc { stroke-width: 3; }
+.ve-mini .ve-arc { stroke-dasharray: var(--v) 100; }
+
+/* detalle */
+.ve-detail { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 560ms var(--ease); }
+.is-open .ve-detail { grid-template-rows: 1fr; }
+.ve-inner { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 24px; min-height: 0; overflow: hidden; padding: 0 22px; }
+.ve-inner > * { margin: 0 0 22px; }
+.ve-ring { position: relative; width: 124px; }
+.ve-ring svg { display: block; width: 124px; height: 124px; }
+.ve-ring .ve-trk, .ve-ring .ve-arc { stroke-width: 9; }
+.ve-ring .ve-arc { --p: 0; stroke-dasharray: var(--p) 100; filter: drop-shadow(0 0 6px color-mix(in oklab, #ffc433 calc(var(--v) * 1%), transparent)); }
+.is-open .ve-ring .ve-arc { --p: var(--v); transition: --p 1000ms cubic-bezier(.16, 1, .3, 1) 160ms; }
+.ve-ring > span { position: absolute; left: 0; right: 0; top: 0; height: 124px; display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; justify-content: center; font-size: 30px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ve-ring small { font-size: 15px; font-weight: 700; letter-spacing: 0; color: var(--on-dark-muted); }
+.ve-ring::after { content: "Probabilidad de pago"; display: block; margin-top: 8px; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.3; color: #aec2d5; }
+.ve-facts { margin-top: 0; }
+.ve-facts dt { font-size: 12.5px; font-weight: 600; color: #aec2d5; }
+.ve-facts dd { margin: 4px 0 0; }
+.ve-act { font-size: 26px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; color: #ffd36b; }
+.is-top .ve-ring > span { color: #ffe29a; }
+
+.ve-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--ink); text-decoration-color: var(--accent-lo); text-decoration-thickness: 2px; }
+
+@media (hover: hover) {
+  .ve-card:not(.is-open):hover { filter: brightness(1.08); }
+  .ve-card:not(.is-open) .ve-tab:hover .ve-code { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .4); text-underline-offset: 4px; }
+}
+
+/* ---------- respuesta ---------- */
+@media (max-width: 580px) {
+  .ve-title { font-size: 26px; }
+  .ve-tab { grid-template-columns: auto auto minmax(0, 1fr); gap: 10px; padding: 12px 14px; }
+  .ve-code { font-size: 13px; }
+  .ve-mini { font-size: 14px; }
+  .ve-act-mini { font-size: 13px; }
+  .ve-inner { grid-template-columns: 100px minmax(0, 1fr); gap: 16px; padding: 0 16px; }
+  .ve-ring, .ve-ring svg { width: 100px; }
+  .ve-ring svg, .ve-ring > span { height: 100px; }
+  .ve-ring > span { font-size: 25px; }
+  .ve-act { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ve-stack { transform: none; }
+  .is-open .ve-ring .ve-arc { --p: var(--v); }
+}

@@ -1,0 +1,86 @@
+/* Opción A. Instrumento de precisión.
+   El módulo se comporta como una pieza de vidrio oscuro mecanizado: la luz sigue
+   al cursor por la superficie y por el canto, y cada probabilidad se lee en una
+   escala graduada con aguja, como un instrumento de medición. */
+
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+.sample.va { --mx: 72%; --my: 18%; }
+.sample.va > .va-light,
+.sample.va > .va-rim { position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity 500ms var(--ease); }
+.sample.va > .va-light { background: radial-gradient(340px circle at var(--mx) var(--my), rgba(255, 236, 190, .12), rgba(255, 236, 190, .035) 45%, transparent 70%); }
+/* canto: un anillo de 1 px que solo se enciende cerca del cursor */
+.sample.va > .va-rim {
+  z-index: 3; padding: 1px;
+  background: radial-gradient(200px circle at var(--mx) var(--my), rgba(255, 240, 200, .9), rgba(255, 240, 200, 0) 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.sample.va.is-lit > .va-light, .sample.va.is-lit > .va-rim { opacity: 1; }
+
+/* ---------- tabla ---------- */
+.va-table { width: 100%; border-collapse: collapse; table-layout: fixed; color: #fff; font-size: 14px; }
+.va-table thead th { padding: 0 10px 11px; text-align: left; vertical-align: bottom; font-size: 12.5px; font-weight: 600; line-height: 1.4; color: #aec2d5; border-bottom: 1px solid rgba(164, 196, 226, .34); }
+.va-table thead th:nth-child(1) { width: 23%; }
+.va-table thead th:nth-child(2) { width: 39%; }
+.va-table thead th:nth-child(3) { width: 38%; }
+.va-table tbody th, .va-table td { padding: 15px 10px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line-dark); }
+.va-table tbody th { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.va-table tbody tr {
+  --p: 0; --hue: color-mix(in oklab, #ffc433 calc(var(--v) * 1%), #7f9fc0);
+  transition: --p 1200ms cubic-bezier(.16, 1, .3, 1) calc(160ms + var(--i) * 110ms), background-color 240ms var(--ease);
+}
+.sample.va.is-ready tbody tr { --p: var(--v); }
+.va-table tbody tr.is-top { background: linear-gradient(90deg, rgba(255, 184, 0, .15), rgba(255, 184, 0, .02) 78%); }
+
+/* lectura: cifra + escala graduada */
+.va-read { display: grid; grid-template-columns: 4.6ch minmax(0, 1fr); align-items: center; gap: 12px; }
+.va-num { font-size: 21px; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.va-num small { font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--on-dark-muted); }
+.va-scale { position: relative; height: 24px; }
+/* graduación: mayores cada 25 %, menores cada 5 %, línea base */
+.va-scale::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 9px;
+  border-right: 1px solid rgba(198, 215, 232, .5);
+  background:
+    linear-gradient(90deg, rgba(198, 215, 232, .62) 1px, transparent 1px) 0 0 / 25% 100% repeat-x,
+    linear-gradient(90deg, rgba(174, 194, 213, .34) 1px, transparent 1px) 0 100% / 5% 4px repeat-x,
+    linear-gradient(rgba(164, 196, 226, .28), rgba(164, 196, 226, .28)) 0 100% / 100% 1px no-repeat;
+  transition: opacity 240ms var(--ease);
+  opacity: .8;
+}
+/* recorrido medido */
+.va-scale i {
+  position: absolute; left: 0; bottom: 5px; height: 3px; width: calc(var(--p) * 1%); border-radius: 0 2px 2px 0;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--hue) 10%, transparent), var(--hue));
+  box-shadow: 0 0 10px -1px color-mix(in oklab, var(--hue) 70%, transparent);
+}
+/* aguja */
+.va-scale::after {
+  content: ""; position: absolute; bottom: 2px; left: calc(var(--p) * 1%); width: 2px; height: 20px; margin-left: -1px; border-radius: 2px;
+  background: linear-gradient(180deg, #fff 0%, var(--hue) 55%);
+  box-shadow: 0 0 0 1px rgba(9, 27, 45, .5), 0 0 12px color-mix(in oklab, var(--hue) 80%, transparent);
+}
+.va-act { font-weight: 600; color: var(--on-dark-accent); }
+.is-top .va-act { font-weight: 800; }
+.is-top .va-num { color: #ffe29a; }
+
+@media (hover: hover) {
+  .va-table tbody tr:hover { background-color: rgba(164, 196, 226, .07); }
+  .va-table tbody tr:hover .va-scale::before { opacity: 1; filter: brightness(1.5); }
+}
+
+/* ---------- respuesta ---------- */
+@media (max-width: 580px) {
+  .va-table, .va-table tbody, .va-table tr, .va-table th, .va-table td { display: block; width: 100%; min-width: 0; }
+  .va-table thead { display: none; }
+  .va-table tbody tr { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; padding: 15px 10px; border-bottom: 1px solid var(--line-dark); }
+  .va-table tbody th, .va-table td { padding: 0; border: 0; }
+  .va-table tbody th { grid-column: 1; grid-row: 1; }
+  .va-table td:last-child { grid-column: 2; grid-row: 1; text-align: right; }
+  .va-table td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .va-table td:nth-child(2)::before { content: "Probabilidad de pago"; display: block; margin-bottom: 4px; font-size: 12px; font-weight: 500; color: #aec2d5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sample.va tbody tr { --p: var(--v); }
+}

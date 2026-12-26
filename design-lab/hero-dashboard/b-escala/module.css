@@ -1,0 +1,98 @@
+/* Opción B. Escala de decisión.
+   Las filas dejan de tener la misma altura: cada cliente se coloca en una escala
+   vertical a la altura de su probabilidad de pago. La distancia entre filas
+   muestra cuánto se separan los clientes, algo que la tabla uniforme oculta.
+   Al cargar, los cuatro suben por la escala hasta su lugar, como las barras del isotipo. */
+
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+.sample.vb { --scale-w: 96px; --track-x: 66px; --row-h: 50px; }
+.vb-head {
+  display: grid; grid-template-columns: var(--scale-w) minmax(0, 1fr) minmax(0, 1.1fr); align-items: end;
+  padding-bottom: 11px; border-bottom: 1px solid rgba(164, 196, 226, .34);
+  font-size: 12.5px; font-weight: 600; line-height: 1.35; color: #aec2d5;
+}
+.vb-head span:first-child { padding-right: 18px; }
+.vb-head span:nth-child(2) { padding-left: 14px; }
+
+.vb-field { position: relative; height: 312px; margin-top: 6px; --pad: 22px; }
+
+/* escala */
+.vb-scale { position: absolute; left: 0; top: 0; bottom: 0; width: var(--scale-w); }
+.vb-tick {
+  position: absolute; left: 0; width: calc(var(--track-x) - 14px); text-align: right;
+  bottom: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--t) / 100); transform: translateY(50%);
+  font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: #8fa7bf;
+}
+.vb-tick::after { content: ""; position: absolute; top: 50%; right: -10px; width: 6px; height: 1px; background: rgba(164, 196, 226, .45); }
+.vb-track {
+  position: absolute; left: var(--track-x); top: var(--pad); bottom: var(--pad); width: 6px; margin-left: -3px; border-radius: var(--r-pill);
+  background: linear-gradient(0deg, #3d5a76 0%, #6c86a2 45%, #c9a24a 82%, #ffc433 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45), 0 0 0 1px rgba(164, 196, 226, .12);
+  opacity: .55;
+}
+.vb-fill {
+  position: absolute; left: -2px; right: -2px; bottom: 0; height: calc(var(--hl, 0) * 1%); border-radius: var(--r-pill);
+  background: linear-gradient(0deg, rgba(255, 196, 51, .25), #ffd36b);
+  box-shadow: 0 0 14px rgba(255, 196, 51, .55);
+  opacity: 0; transition: height 420ms var(--ease), opacity 240ms var(--ease);
+}
+.vb-field.is-focus .vb-fill { opacity: 1; }
+.vb-field.is-focus .vb-track { opacity: .9; }
+
+/* filas */
+.vb-rows { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.vb-rows li {
+  --p: 0; position: absolute; left: 0; right: 0; height: var(--row-h);
+  bottom: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--p) / 100); transform: translateY(50%);
+  display: grid; grid-template-columns: var(--scale-w) minmax(0, 1fr) minmax(0, 1.1fr); align-items: center;
+  opacity: 0;
+  transition: --p 1300ms cubic-bezier(.16, 1, .3, 1) calc(150ms + var(--i) * 120ms), opacity 500ms var(--ease) calc(150ms + var(--i) * 120ms);
+}
+.sample.vb.is-ready .vb-rows li { --p: var(--v); opacity: 1; }
+.sample.vb.is-ready .vb-rows li { transition: --p 1300ms cubic-bezier(.16, 1, .3, 1) calc(150ms + var(--i) * 120ms), opacity 300ms var(--ease); }
+/* ficha de la fila */
+.vb-rows li::after {
+  content: ""; position: absolute; z-index: -1; left: var(--scale-w); right: 0; top: 0; bottom: 0; border-radius: 13px;
+  border: 1px solid rgba(164, 196, 226, .16);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .025));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 10px 22px -16px rgba(0, 0, 0, .8);
+  transition: border-color 240ms var(--ease), background-color 240ms var(--ease);
+}
+.vb-rows li.is-top::after { border-color: rgba(255, 211, 107, .4); background: linear-gradient(90deg, rgba(255, 184, 0, .2), rgba(255, 184, 0, .05)); }
+/* guía del punto a la ficha */
+.vb-rows li::before {
+  content: ""; position: absolute; top: 50%; left: calc(var(--track-x) + 8px); width: calc(var(--scale-w) - var(--track-x) - 8px); height: 1px;
+  background: linear-gradient(90deg, rgba(198, 215, 232, .7), rgba(198, 215, 232, .2));
+}
+.vb-dot {
+  position: absolute; top: 50%; left: var(--track-x); width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, color-mix(in oklab, #ffc433 calc(var(--v) * 1%), #8fb0d0) 60%);
+  box-shadow: 0 0 0 3px rgba(9, 27, 45, .9), 0 0 14px color-mix(in oklab, #ffc433 calc(var(--v) * 1%), #8fb0d0);
+}
+.vb-client { grid-column: 2; display: flex; align-items: baseline; gap: 10px; padding-left: 14px; min-width: 0; }
+.vb-client b { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.vb-val { font-size: 17px; font-weight: 800; letter-spacing: -.015em; font-variant-numeric: tabular-nums; white-space: nowrap; color: #fff; }
+.is-top .vb-val { color: #ffe29a; }
+.vb-act { grid-column: 3; padding-right: 12px; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--on-dark-accent); }
+.is-top .vb-act { font-weight: 800; }
+
+.vb-field.is-focus .vb-rows li:not(.is-hl) { opacity: .38; }
+.vb-rows li.is-hl::after { border-color: rgba(255, 226, 154, .6); }
+
+/* ---------- respuesta ---------- */
+@media (max-width: 580px) {
+  .sample.vb { --scale-w: 70px; --track-x: 48px; --row-h: 54px; }
+  .vb-head { grid-template-columns: 1fr; }
+  .vb-head span:not(:first-child) { display: none; }
+  .vb-field { height: 336px; }
+  .vb-tick { font-size: 10px; }
+  .vb-rows li { grid-template-columns: var(--scale-w) minmax(0, .9fr) minmax(0, 1.1fr); }
+  .vb-client { flex-direction: column; gap: 1px; padding-left: 10px; }
+  .vb-client b { font-size: 12.5px; }
+  .vb-val { font-size: 16px; }
+  .vb-act { padding-right: 8px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sample.vb .vb-rows li { --p: var(--v); opacity: 1; }
+}
